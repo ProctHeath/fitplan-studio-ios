@@ -83,6 +83,18 @@ struct SettingsView: View {
                             Spacer()
                             Text("\(Int(profile.weight)) kg / \(Int(profile.height)) cm")
                         }
+                        Picker("Genre", selection: Binding(
+                            get: { profile.gender },
+                            set: { newGender in
+                                var updated = profile
+                                updated.gender = newGender
+                                dataStore.saveProfile(updated)
+                            }
+                        )) {
+                            Text("Homme").tag("homme")
+                            Text("Femme").tag("femme")
+                        }
+                        .pickerStyle(.segmented)
                     }
                     .font(DesignSystem.body)
                     .foregroundColor(DesignSystem.textSecondary)

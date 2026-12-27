@@ -64,6 +64,37 @@ class DataStore: ObservableObject {
         return streak
     }
 
+    /// Plus longue suite de jours consécutifs avec au moins une séance.
+    var longestStreak: Int { longestStreak(in: sessions) }
+
+    var monthLongestStreak: Int { longestStreak(in: monthSessions) }
+
+    private func longestStreak(in sessions: [WorkoutSession]) -> Int {
+        let calendar = Calendar.current
+        let days = Set(sessions.map { calendar.startOfDay(for: $0.date) }).sorted()
+        var longest = 0
+        var current = 0
+        var previous: Date?
+        for day in days {
+            if let previous, calendar.dateComponents([.day], from: previous, to: day).day == 1 {
+                current += 1
+            } else {
+                current = 1
+            }
+            longest = max(longest, current)
+            previous = day
+        }
+        return longest
+    }
+
+    /// Séances des 30 derniers jours, même période que `monthStats`.
+    var monthSessions: [WorkoutSession] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let start = calendar.date(byAdding: .day, value: -29, to: today) else { return [] }
+        return sessions.filter { $0.date >= start }
+    }
+
     var weekSessions: [WorkoutSession] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -118,8 +149,8 @@ class DataStore: ObservableObject {
         sessions = loadArray(key: sessionsKey, type: WorkoutSession.self)
         allMeals = loadArray(key: mealsKey, type: Meal.self)
         allStats = loadArray(key: statsKey, type: DailyStats.self)
-        weeklyGoal = defaults.integer(forKey: weeklyGoalKey).nonZero(or: 5)
         profile = loadSingle(key: profileKey, type: UserProfile.self)
+        weeklyGoal = defaults.integer(forKey: weeklyGoalKey).nonZero(or: profile?.daysPerWeek ?? 5)
 
         if programs.isEmpty {
             programs = DemoData.programs

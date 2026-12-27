@@ -62,7 +62,7 @@ struct StatsView: View {
                 gradient: [DesignSystem.accentGreen, DesignSystem.neonCyan]
             )
             globalStatCard(
-                value: "\(dataStore.winStreak)",
+                value: "\(dataStore.longestStreak)",
                 label: "Plus longue série",
                 icon: "flame.fill",
                 gradient: [Color(hex: "FF2D9B"), Color(hex: "FF6B35")]
@@ -259,11 +259,11 @@ struct StatsView: View {
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                     monthStatRow(value: "\(totalSessions)", label: "Séances", dot: DesignSystem.neonBlue)
-                    monthStatRow(value: formatDuration(dataStore.sessions.reduce(0) { $0 + $1.durationMinutes }), label: "Durée", dot: DesignSystem.neonCyan)
+                    monthStatRow(value: formatDuration(dataStore.monthSessions.reduce(0) { $0 + $1.durationMinutes }), label: "Durée", dot: DesignSystem.neonCyan)
                     monthStatRow(value: "\(Int(totalBurned))", label: "Cal brûlées", dot: DesignSystem.accentOrange)
                     monthStatRow(value: "\(Int(totalConsumed))", label: "Cal consommées", dot: DesignSystem.neonPink)
                     monthStatRow(value: "\(daysTrained)", label: "Jours actifs", dot: DesignSystem.accentGreen)
-                    monthStatRow(value: "\(dataStore.winStreak)", label: "Meilleure série", dot: DesignSystem.accentOrange)
+                    monthStatRow(value: "\(dataStore.monthLongestStreak)", label: "Meilleure série", dot: DesignSystem.accentOrange)
                 }
             }
             .padding()

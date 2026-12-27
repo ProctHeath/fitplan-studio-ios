@@ -44,17 +44,7 @@ struct NutritionView: View {
     }
 
     private var calorieGoal: Double {
-        if let profile = dataStore.profile {
-            let bmr: Double
-            if profile.gender == "femme" {
-                bmr = 447.593 + (9.247 * profile.weight) + (3.098 * profile.height) - (4.330 * Double(profile.age))
-            } else {
-                bmr = 88.362 + (13.397 * profile.weight) + (4.799 * profile.height) - (5.677 * Double(profile.age))
-            }
-            let factor = 1.2 + Double(max(0, profile.daysPerWeek - 1)) * (0.7 / 6.0)
-            return bmr * factor
-        }
-        return 2000
+        dataStore.profile.map { Double($0.dailyCalorieGoal) } ?? 2000
     }
 
     private var calorieRingCard: some View {

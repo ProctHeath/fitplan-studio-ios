@@ -4,6 +4,7 @@ struct OnboardingView: View {
     @EnvironmentObject var dataStore: DataStore
     @State private var step = 0
     @State private var firstName = ""
+    @State private var gender: String? = nil
     @State private var age: Double = 25
     @State private var weight: Double = 70
     @State private var height: Double = 175
@@ -85,6 +86,10 @@ struct OnboardingView: View {
         .padding()
     }
 
+    private var isIdentityComplete: Bool {
+        !firstName.isEmpty && gender != nil
+    }
+
     private var nameStep: some View {
         VStack(spacing: 20) {
             Text("Comment t'appelles-tu ?")
@@ -96,11 +101,25 @@ struct OnboardingView: View {
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
                 .foregroundColor(DesignSystem.textPrimary)
                 .padding(.horizontal)
+
+            VStack(spacing: 10) {
+                Text("Tu es")
+                    .font(DesignSystem.body)
+                    .foregroundColor(DesignSystem.textPrimary)
+                HStack(spacing: 10) {
+                    LevelButton(label: "Homme", isSelected: gender == "homme") { gender = "homme" }
+                    LevelButton(label: "Femme", isSelected: gender == "femme") { gender = "femme" }
+                }
+                Text("Sert à calculer tes besoins en calories")
+                    .font(DesignSystem.caption)
+                    .foregroundColor(DesignSystem.textSecondary)
+            }
+
             DesignSystem.NeonButton(title: "Suivant") {
                 withAnimation { step = 2 }
             }
-            .disabled(firstName.isEmpty)
-            .opacity(firstName.isEmpty ? 0.5 : 1)
+            .disabled(!isIdentityComplete)
+            .opacity(isIdentityComplete ? 1 : 0.5)
         }
         .padding()
     }
@@ -175,6 +194,8 @@ struct OnboardingView: View {
                                     .fill(goal == g ? DesignSystem.neonBlue.opacity(0.1) : .clear)
                             )
                     )
+                    // Sans ça, seul le texte de la ligne réagit au toucher.
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -231,6 +252,9 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("👤 \(firstName), \(Int(age)) ans")
+                if let gender {
+                    Text("🧬 \(gender == "femme" ? "Femme" : "Homme")")
+                }
                 Text("⚖️ \(Int(weight)) kg / \(Int(height)) cm")
                 Text("🎯 \(goalLabel(goal))")
                 Text("📅 \(Int(daysPerWeek)) jours/semaine")
@@ -240,6 +264,11 @@ struct OnboardingView: View {
             .foregroundColor(DesignSystem.textSecondary)
 
             DesignSystem.NeonButton(title: "C'est parti !") {
+                // Les étapes peuvent être sautées en balayant : on revient à ce qui manque.
+                guard isIdentityComplete, let gender else {
+                    withAnimation { step = 1 }
+                    return
+                }
                 let profile = UserProfile(
                     firstName: firstName,
                     age: Int(age),
@@ -249,8 +278,10 @@ struct OnboardingView: View {
                     daysPerWeek: Int(daysPerWeek),
                     equipment: hasEquipment ? ["basic"] : [],
                     level: level,
-                    preferences: []
+                    preferences: [],
+                    gender: gender
                 )
+                dataStore.setWeeklyGoal(profile.daysPerWeek)
                 dataStore.saveProfile(profile)
             }
             .padding(.top)
