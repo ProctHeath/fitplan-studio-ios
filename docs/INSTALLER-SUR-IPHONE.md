@@ -40,9 +40,11 @@ Xcode crée alors une équipe gratuite à ton nom, suivie de **(Personal Team)**
 3. Coche **Automatically manage signing**.
 4. Dans **Team**, choisis ton équipe **(Personal Team)**.
 5. Dans **Bundle Identifier**, remplace `fitplan.studio.ios` par un identifiant à toi, par exemple `com.tonprenom.fitplan`.
+6. Sous **TARGETS**, choisis maintenant **FitPlanActivite** (la Dynamic Island) et refais les étapes 3 et 4.
+7. Son **Bundle Identifier** doit être celui de l'étape 5 suivi de `.activite`, par exemple `com.tonprenom.fitplan.activite`.
 
 > [!IMPORTANT]
-> L'étape 5 est obligatoire : chaque identifiant n'appartient qu'à une seule équipe Apple. Utilise seulement des lettres, des chiffres, des points et des tirets.
+> Les étapes 5 et 7 sont obligatoires : chaque identifiant n'appartient qu'à une seule équipe Apple. Utilise seulement des lettres, des chiffres, des points et des tirets.
 
 ## 4. Brancher l'iPhone et activer le mode développeur
 
@@ -85,7 +87,8 @@ Avec le programme développeur payant d'Apple, l'app reste valable un an.
 | Message ou symptôme | Solution |
 |---|---|
 | *Failed to register bundle identifier* | L'identifiant est déjà pris. Choisis-en un autre à l'étape 3. |
-| *Signing requires a development team* | Aucune équipe n'est choisie. Reprends l'étape 3. |
+| *Signing requires a development team* | Aucune équipe n'est choisie. Reprends l'étape 3, pour les deux cibles. |
+| *Embedded binary's bundle identifier is not prefixed…* | L'identifiant de **FitPlanActivite** doit commencer par celui de **FitPlanStudio** (étape 3, point 7). |
 | *Developer Mode disabled* | Active le mode développeur (étape 4). |
 | *Unable to launch… device was not unlocked* | Déverrouille l'iPhone et relance. |
 | *iOS … is not installed* | Dans Xcode, ouvre **Settings → Components** et télécharge la version d'iOS demandée. |

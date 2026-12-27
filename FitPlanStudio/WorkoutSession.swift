@@ -10,3 +10,31 @@ struct WorkoutSession: Identifiable, Codable, Equatable {
     var caloriesBurned: Int
     var durationMinutes: Int
 }
+
+/// Séance en cours : l'exercice à faire et le décompte éventuel.
+/// Les décomptes sont calés sur l'horloge : ils restent justes si l'app passe en arrière-plan.
+struct ActiveWorkout: Codable, Equatable {
+    struct Countdown: Codable, Equatable {
+        var ends: Date
+        var total: Int
+        var starts: Date { ends.addingTimeInterval(-Double(total)) }
+    }
+
+    enum Phase: Codable, Equatable {
+        case ready
+        case work(Countdown)
+        case rest(Countdown)
+    }
+
+    let programId: String
+    let startedAt: Date
+    var exerciseId: String?
+    var phase = Phase.ready
+
+    var countdown: Countdown? {
+        switch phase {
+        case .ready: return nil
+        case .work(let countdown), .rest(let countdown): return countdown
+        }
+    }
+}

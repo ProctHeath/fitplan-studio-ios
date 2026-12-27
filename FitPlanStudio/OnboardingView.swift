@@ -103,7 +103,7 @@ struct OnboardingView: View {
                 Section("Programme conseillé") {
                     let program = ProgramLibrary.recommended(for: profile)
                     HStack(spacing: 14) {
-                        IconTile(symbol: program.category.symbol, color: program.category.color)
+                        IconTile(symbol: program.style.symbol, color: program.style.color)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(program.name).font(.headline)
                             Text(program.facts(weight: profile.weight)).font(.subheadline).foregroundStyle(.secondary)

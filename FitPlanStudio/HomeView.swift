@@ -97,7 +97,7 @@ private struct ProgramOfTheDay: View {
     var body: some View {
         Card(title: "Conseillé pour toi") {
             HStack(spacing: 14) {
-                IconTile(symbol: program.category.symbol, color: program.category.color, size: 52)
+                IconTile(symbol: program.style.symbol, color: program.style.color, size: 52)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(program.name).font(.title3.weight(.semibold))
                     Text(program.facts(weight: store.weight)).font(.subheadline).foregroundStyle(.secondary)
@@ -105,8 +105,8 @@ private struct ProgramOfTheDay: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
             }
-            if program.completedCount > 0 {
-                ProgressView(value: program.completionRate).tint(program.category.color)
+            if program.completedSets > 0 {
+                ProgressView(value: program.completionRate).tint(program.style.color)
             }
         }
         .contentShape(.rect)

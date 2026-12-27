@@ -18,9 +18,10 @@ struct ExerciseSuggestion: Identifiable {
 
 /// Programmes intégrés et conseils selon le profil.
 enum ProgramLibrary {
-    static let customID = "prog_custom"
+    /// Identifiant du programme personnel unique des anciennes versions.
+    static let oldCustomID = "prog_custom"
 
-    static let all = [beginner, weightLoss, muscleGain, cardio, fullBody, custom]
+    static let all = [beginner, weightLoss, muscleGain, cardio, fullBody]
 
     /// Programmes qui demandent des poids ou une barre.
     private static let needsEquipment: Set<String> = [muscleGain.id, fullBody.id]
@@ -153,10 +154,12 @@ enum ProgramLibrary {
         durationMinutes: 55
     )
 
-    private static let custom = WorkoutProgram(
-        id: customID, name: "Mon programme",
-        description: "Compose ta propre séance.",
-        category: .custom, difficulty: "Libre",
-        exercises: [], durationMinutes: 0, isCustom: true
-    )
+    static func custom(named name: String, style: ProgramStyle) -> WorkoutProgram {
+        WorkoutProgram(
+            id: UUID().uuidString, name: name,
+            description: "Ta séance, avec tes exercices.",
+            category: .custom, difficulty: "Libre",
+            exercises: [], durationMinutes: 0, isCustom: true, customStyle: style
+        )
+    }
 }

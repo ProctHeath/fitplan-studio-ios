@@ -26,7 +26,7 @@ Sans compte, sans pub, sans abonnement.
 <tr>
 <td align="center" width="20%"><img src="docs/resume.png" width="100%" alt="Résumé du jour avec les anneaux"><br><sub><b>Résumé</b></sub></td>
 <td align="center" width="20%"><img src="docs/programmes.png" width="100%" alt="Liste des programmes"><br><sub><b>Programmes</b></sub></td>
-<td align="center" width="20%"><img src="docs/chrono.png" width="100%" alt="Chrono d'un exercice"><br><sub><b>Chrono</b></sub></td>
+<td align="center" width="20%"><img src="docs/chrono.png" width="100%" alt="Séance en cours, repos lancé"><br><sub><b>Séance</b></sub></td>
 <td align="center" width="20%"><img src="docs/nutrition.png" width="100%" alt="Repas de la journée"><br><sub><b>Nutrition</b></sub></td>
 <td align="center" width="20%"><img src="docs/progres.png" width="100%" alt="Graphiques sur 30 jours"><br><sub><b>Progrès</b></sub></td>
 </tr>
@@ -38,8 +38,9 @@ Sans compte, sans pub, sans abonnement.
 
 | | |
 |---|---|
-| 🏋️ **Entraînement** | 5 programmes prêts à l'emploi et un sur mesure. L'app conseille le bon selon ton niveau, ton objectif et ton matériel. |
-| ⏱️ **Chrono guidé** | Les séries et les repos s'enchaînent seuls. Calé sur l'horloge, il reste juste même en arrière-plan. |
+| 🏋️ **Entraînement** | 5 programmes prêts à l'emploi et autant de séances perso que tu veux (Push, Pull, Jambes…), avec leur icône et leur couleur. L'app conseille le bon selon ton niveau, ton objectif et ton matériel. |
+| ⏱️ **Séance guidée** | Une ligne par série. Valider une série lance le repos tout seul, et le décompte reste juste même en arrière-plan. |
+| 🏝️ **Dynamic Island** | Le repos défile dans la Dynamic Island et sur l'écran verrouillé, avec des boutons pour valider une série sans rouvrir l'app. Une notification sonne à la fin. |
 | 🥗 **Nutrition** | Recherche par nom, marque ou code-barres dans [Open Food Facts](https://fr.openfoodfacts.org), et 78 aliments courants disponibles hors ligne. |
 | 📊 **Progrès** | Calories dépensées et mangées, durée, séries de jours, sur la semaine ou sur 30 jours. |
 | 🎯 **Objectifs personnels** | Calories, protéines, glucides et lipides calculés à partir de ton profil. |

@@ -4,16 +4,31 @@ enum AppTab: Hashable {
     case summary, programs, nutrition, stats
 }
 
+/// Où se trouve l'utilisateur. Une notification ou la Dynamic Island peut l'amener à sa séance.
+@MainActor @Observable
+final class Router {
+    static let shared = Router()
+
+    var tab = AppTab.summary
+    var programPath: [String] = []
+
+    func openWorkout() {
+        guard let id = DataStore.shared.workout?.programId, !WorkoutAlerts.shared.isWorkoutOnScreen else { return }
+        tab = .programs
+        programPath = [id]
+    }
+}
+
 struct MainTabView: View {
-    @State private var selection = AppTab.summary
+    @Bindable private var router = Router.shared
 
     var body: some View {
-        TabView(selection: $selection) {
+        TabView(selection: $router.tab) {
             Tab("Résumé", systemImage: "heart.text.square.fill", value: .summary) {
-                HomeView(selection: $selection)
+                HomeView(selection: $router.tab)
             }
             Tab("Programmes", systemImage: "dumbbell.fill", value: .programs) {
-                ProgramsView()
+                ProgramsView(path: $router.programPath)
             }
             Tab("Nutrition", systemImage: "fork.knife", value: .nutrition) {
                 NutritionView()
@@ -23,5 +38,6 @@ struct MainTabView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .onOpenURL { _ in router.openWorkout() }
     }
 }

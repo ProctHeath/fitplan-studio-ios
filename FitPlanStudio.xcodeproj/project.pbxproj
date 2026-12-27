@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		19AB5C523E44E3135ED13A37 /* FitPlanActivite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 918F0C89B4580969A4651F84 /* FitPlanActivite.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3D1F5DA49041BD3EEB928BA4 /* WorkoutAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCDE05A2E6894F04DD04F3A1 /* WorkoutAlerts.swift */; };
+		5CFA8F071CF67F8D98E2A5AF /* ProgramStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69242F1781B343E70A08403D /* ProgramStyle.swift */; };
+		60BF77A7DEB649F97D30BF9D /* ProgramCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7FE6F78C8C7F6C1B24B480 /* ProgramCategory.swift */; };
 		6600000100000001 /* FitPlanStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000001 /* FitPlanStudioApp.swift */; };
 		6600000100000002 /* Exercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000002 /* Exercise.swift */; };
 		6600000100000003 /* WorkoutProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000003 /* WorkoutProgram.swift */; };
@@ -27,7 +31,7 @@
 		6600000100000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6600000400000002 /* Assets.xcassets */; };
 		6600000100000040 /* AddFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000040 /* AddFoodView.swift */; };
 		6600000100000041 /* CommonFoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000041 /* CommonFoods.swift */; };
-		6600000100000042 /* ExerciseTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000042 /* ExerciseTimerView.swift */; };
+		6600000100000042 /* WorkoutPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000042 /* WorkoutPanel.swift */; };
 		6600000100000043 /* FileStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000043 /* FileStorage.swift */; };
 		6600000100000044 /* FitnessStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000044 /* FitnessStats.swift */; };
 		6600000100000045 /* NutritionPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000045 /* NutritionPlan.swift */; };
@@ -35,9 +39,42 @@
 		6600000100000047 /* ProfileForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000047 /* ProfileForm.swift */; };
 		6600000100000048 /* ProgramLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000048 /* ProgramLibrary.swift */; };
 		6600000100000060 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 6600000200000060 /* AppIcon.icon */; };
+		74116E618B8CA1DD9B1A4A98 /* ProgramStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69242F1781B343E70A08403D /* ProgramStyle.swift */; };
+		766D5EE1128AAA886DAE8B57 /* WorkoutStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97265964B5B57318C637CDCB /* WorkoutStage.swift */; };
+		8D354B2ADE5104F0AE1485DC /* WorkoutStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97265964B5B57318C637CDCB /* WorkoutStage.swift */; };
+		97762296C3F74BD8F6DBD485 /* FitPlanActivite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A04E2026BBE64D42A5CAE7 /* FitPlanActivite.swift */; };
+		C8F1F29EFA27E911AEBA0E21 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */; };
+		F9DA640E797BE69E8CB7790A /* ProgramEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B59EC37DCA1F6330DBA27D5E /* ProgramEditor.swift */; };
+		FC6D6293B40718CA39D899A7 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		EBCA6DEE7498E56FAEF1AF4F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6600001100000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7D2A09BC28811A864A7D03BC;
+			remoteInfo = FitPlanActivite;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		977F45457B511BB95A3F1D3B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				19AB5C523E44E3135ED13A37 /* FitPlanActivite.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		14A04E2026BBE64D42A5CAE7 /* FitPlanActivite.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FitPlanActivite.swift; sourceTree = "<group>"; };
+		3F9189AAF6D53CE6A82833BB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6600000200000001 /* FitPlanStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitPlanStudioApp.swift; sourceTree = "<group>"; };
 		6600000200000002 /* Exercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exercise.swift; sourceTree = "<group>"; };
 		6600000200000003 /* WorkoutProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutProgram.swift; sourceTree = "<group>"; };
@@ -55,12 +92,9 @@
 		6600000200000020 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		6600000200000021 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6600000200000022 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		6600000300000001 /* FitPlanStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FitPlanStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6600000400000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		6600000400000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6600000200000040 /* AddFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodView.swift; sourceTree = "<group>"; };
 		6600000200000041 /* CommonFoods.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonFoods.swift; sourceTree = "<group>"; };
-		6600000200000042 /* ExerciseTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseTimerView.swift; sourceTree = "<group>"; };
+		6600000200000042 /* WorkoutPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutPanel.swift; sourceTree = "<group>"; };
 		6600000200000043 /* FileStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStorage.swift; sourceTree = "<group>"; };
 		6600000200000044 /* FitnessStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessStats.swift; sourceTree = "<group>"; };
 		6600000200000045 /* NutritionPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionPlan.swift; sourceTree = "<group>"; };
@@ -68,7 +102,27 @@
 		6600000200000047 /* ProfileForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileForm.swift; sourceTree = "<group>"; };
 		6600000200000048 /* ProgramLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramLibrary.swift; sourceTree = "<group>"; };
 		6600000200000060 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		6600000300000001 /* FitPlanStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FitPlanStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6600000400000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6600000400000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		69242F1781B343E70A08403D /* ProgramStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgramStyle.swift; sourceTree = "<group>"; };
+		918F0C89B4580969A4651F84 /* FitPlanActivite.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FitPlanActivite.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		97265964B5B57318C637CDCB /* WorkoutStage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutStage.swift; sourceTree = "<group>"; };
+		9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivity.swift; sourceTree = "<group>"; };
+		AE7FE6F78C8C7F6C1B24B480 /* ProgramCategory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgramCategory.swift; sourceTree = "<group>"; };
+		B59EC37DCA1F6330DBA27D5E /* ProgramEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgramEditor.swift; sourceTree = "<group>"; };
+		BCDE05A2E6894F04DD04F3A1 /* WorkoutAlerts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutAlerts.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E3B148F7DD3260A99842B6C9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		6600000500000001 = {
@@ -76,6 +130,7 @@
 			children = (
 				6600000600000001 /* FitPlanStudio */,
 				6600000700000001 /* Products */,
+				D0C02C8D438FA3FDA83D95E6 /* FitPlanActivite */,
 			);
 			sourceTree = "<group>";
 		};
@@ -101,7 +156,7 @@
 				6600000200000022 /* Components.swift */,
 				6600000200000040 /* AddFoodView.swift */,
 				6600000200000041 /* CommonFoods.swift */,
-				6600000200000042 /* ExerciseTimerView.swift */,
+				6600000200000042 /* WorkoutPanel.swift */,
 				6600000200000043 /* FileStorage.swift */,
 				6600000200000044 /* FitnessStats.swift */,
 				6600000200000045 /* NutritionPlan.swift */,
@@ -111,6 +166,12 @@
 				6600000400000001 /* Info.plist */,
 				6600000400000002 /* Assets.xcassets */,
 				6600000200000060 /* AppIcon.icon */,
+				97265964B5B57318C637CDCB /* WorkoutStage.swift */,
+				AE7FE6F78C8C7F6C1B24B480 /* ProgramCategory.swift */,
+				9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */,
+				BCDE05A2E6894F04DD04F3A1 /* WorkoutAlerts.swift */,
+				69242F1781B343E70A08403D /* ProgramStyle.swift */,
+				B59EC37DCA1F6330DBA27D5E /* ProgramEditor.swift */,
 			);
 			path = FitPlanStudio;
 			sourceTree = "<group>";
@@ -119,8 +180,19 @@
 			isa = PBXGroup;
 			children = (
 				6600000300000001 /* FitPlanStudio.app */,
+				918F0C89B4580969A4651F84 /* FitPlanActivite.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D0C02C8D438FA3FDA83D95E6 /* FitPlanActivite */ = {
+			isa = PBXGroup;
+			children = (
+				14A04E2026BBE64D42A5CAE7 /* FitPlanActivite.swift */,
+				3F9189AAF6D53CE6A82833BB /* Info.plist */,
+			);
+			name = FitPlanActivite;
+			path = FitPlanActivite;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -132,15 +204,34 @@
 			buildPhases = (
 				6600001000000001 /* Sources */,
 				6600001300000001 /* Resources */,
+				977F45457B511BB95A3F1D3B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				DE4C295648ED712BECEDCE82 /* PBXTargetDependency */,
 			);
 			name = FitPlanStudio;
 			productName = FitPlanStudio;
 			productReference = 6600000300000001 /* FitPlanStudio.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7D2A09BC28811A864A7D03BC /* FitPlanActivite */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BF1587BC1B9F1350EF3436B /* Build configuration list for PBXNativeTarget "FitPlanActivite" */;
+			buildPhases = (
+				DDF7B077CD038234242032B3 /* Sources */,
+				E3B148F7DD3260A99842B6C9 /* Frameworks */,
+				003CFBB20193F149A78A1F61 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FitPlanActivite;
+			productName = FitPlanActivite;
+			productReference = 918F0C89B4580969A4651F84 /* FitPlanActivite.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -166,9 +257,29 @@
 			projectRoot = "";
 			targets = (
 				6600000800000001 /* FitPlanStudio */,
+				7D2A09BC28811A864A7D03BC /* FitPlanActivite */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		003CFBB20193F149A78A1F61 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6600001300000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6600000100000023 /* Assets.xcassets in Resources */,
+				6600000100000060 /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		6600001000000001 /* Sources */ = {
@@ -182,7 +293,7 @@
 				6600000100000045 /* NutritionPlan.swift in Sources */,
 				6600000100000044 /* FitnessStats.swift in Sources */,
 				6600000100000043 /* FileStorage.swift in Sources */,
-				6600000100000042 /* ExerciseTimerView.swift in Sources */,
+				6600000100000042 /* WorkoutPanel.swift in Sources */,
 				6600000100000041 /* CommonFoods.swift in Sources */,
 				6600000100000040 /* AddFoodView.swift in Sources */,
 				6600000100000002 /* Exercise.swift in Sources */,
@@ -201,38 +312,78 @@
 				6600000100000020 /* OnboardingView.swift in Sources */,
 				6600000100000021 /* SettingsView.swift in Sources */,
 				6600000100000022 /* Components.swift in Sources */,
+				8D354B2ADE5104F0AE1485DC /* WorkoutStage.swift in Sources */,
+				60BF77A7DEB649F97D30BF9D /* ProgramCategory.swift in Sources */,
+				FC6D6293B40718CA39D899A7 /* WorkoutActivity.swift in Sources */,
+				3D1F5DA49041BD3EEB928BA4 /* WorkoutAlerts.swift in Sources */,
+				5CFA8F071CF67F8D98E2A5AF /* ProgramStyle.swift in Sources */,
+				F9DA640E797BE69E8CB7790A /* ProgramEditor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDF7B077CD038234242032B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				97762296C3F74BD8F6DBD485 /* FitPlanActivite.swift in Sources */,
+				766D5EE1128AAA886DAE8B57 /* WorkoutStage.swift in Sources */,
+				C8F1F29EFA27E911AEBA0E21 /* WorkoutActivity.swift in Sources */,
+				74116E618B8CA1DD9B1A4A98 /* ProgramStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXResourcesBuildPhase section */
-		6600001300000001 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				6600000100000023 /* Assets.xcassets in Resources */,
-				6600000100000060 /* AppIcon.icon in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
+/* Begin PBXTargetDependency section */
+		DE4C295648ED712BECEDCE82 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FitPlanActivite;
+			target = 7D2A09BC28811A864A7D03BC /* FitPlanActivite */;
+			targetProxy = EBCA6DEE7498E56FAEF1AF4F /* PBXContainerItemProxy */;
 		};
-/* End PBXResourcesBuildPhase section */
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		6B61E20A2F8130919F77F078 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = ZWFUWDM5D6;
+				INFOPLIST_FILE = FitPlanActivite/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = fitplan.studio.ios.activite;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ACTIVITY_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		A000000100000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = ZWFUWDM5D6;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = FitPlanStudio/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "FitPlan Studio";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = fitplan.studio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -247,14 +398,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = ZWFUWDM5D6;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = FitPlanStudio/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "FitPlan Studio";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = fitplan.studio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -289,9 +440,44 @@
 			};
 			name = Release;
 		};
+		E3939808F82F5A01A4781D28 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = ZWFUWDM5D6;
+				INFOPLIST_FILE = FitPlanActivite/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = fitplan.studio.ios.activite;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) ACTIVITY_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5BF1587BC1B9F1350EF3436B /* Build configuration list for PBXNativeTarget "FitPlanActivite" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B61E20A2F8130919F77F078 /* Release */,
+				E3939808F82F5A01A4781D28 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6600000900000001 /* Build configuration list for PBXNativeTarget "FitPlanStudio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

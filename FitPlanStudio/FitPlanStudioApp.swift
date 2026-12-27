@@ -2,8 +2,10 @@ import SwiftUI
 
 @main
 struct FitPlanStudioApp: App {
-    @State private var store = DataStore()
+    @State private var store = DataStore.shared
     @Environment(\.scenePhase) private var scenePhase
+
+    init() { WorkoutAlerts.shared.activate() }
 
     var body: some Scene {
         WindowGroup {
@@ -16,6 +18,11 @@ struct FitPlanStudioApp: App {
             }
             .environment(store)
             .preferredColorScheme(.dark)
+            .task(id: store.workout?.countdown) { await waitForCountdown() }
+            .onChange(of: store.workoutState, initial: true) { old, new in
+                Task { await WorkoutAlerts.shared.sync() }
+                if old == nil, new != nil { Task { await WorkoutAlerts.shared.requestPermission() } }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
                 store.refreshDay()
             }
@@ -23,5 +30,12 @@ struct FitPlanStudioApp: App {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.refreshDay() }
         }
+    }
+
+    private func waitForCountdown() async {
+        guard let end = store.workout?.countdown?.ends else { return }
+        try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
+        guard !Task.isCancelled else { return }
+        store.catchUp()
     }
 }

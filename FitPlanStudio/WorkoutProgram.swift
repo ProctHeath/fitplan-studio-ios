@@ -1,26 +1,5 @@
 import Foundation
 
-enum ProgramCategory: Int, Codable, CaseIterable {
-    case beginner
-    case weightLoss
-    case muscleGain
-    case cardio
-    case fullBody
-    case custom
-
-    /// Intensité moyenne (MET), d'après le Compendium of Physical Activities.
-    var met: Double {
-        switch self {
-        case .beginner: return 3.8
-        case .weightLoss: return 8.0
-        case .muscleGain: return 5.0
-        case .cardio: return 7.0
-        case .fullBody: return 5.5
-        case .custom: return 5.0
-        }
-    }
-}
-
 struct WorkoutProgram: Identifiable, Codable, Equatable {
     let id: String
     var name: String
@@ -30,14 +9,27 @@ struct WorkoutProgram: Identifiable, Codable, Equatable {
     var exercises: [Exercise]
     var durationMinutes: Int
     var isCustom: Bool = false
+    /// Icône et couleur choisies pour une séance personnelle.
+    var customStyle: ProgramStyle?
+
+    var style: ProgramStyle { customStyle ?? category.style }
 
     var completedCount: Int { exercises.count(where: \.isCompleted) }
+    var completedSets: Int { exercises.reduce(0) { $0 + $1.completedSets } }
+    var totalSets: Int { exercises.reduce(0) { $0 + $1.sets } }
 
+    /// Avancement compté en séries.
     var completionRate: Double {
-        exercises.isEmpty ? 0 : Double(completedCount) / Double(exercises.count)
+        totalSets == 0 ? 0 : Double(completedSets) / Double(totalSets)
     }
 
-    /// Un programme personnalisé dure ce que durent ses exercices.
+    /// L'exercice à faire : celui en cours s'il lui reste des séries, sinon le prochain inachevé.
+    func nextExercise(from id: String?) -> Exercise? {
+        let start = exercises.firstIndex { $0.id == id } ?? 0
+        return (exercises[start...] + exercises[..<start]).first { !$0.isCompleted }
+    }
+
+    /// Une séance personnelle dure ce que durent ses exercices.
     var plannedMinutes: Int {
         guard isCustom else { return durationMinutes }
         guard !exercises.isEmpty else { return 0 }

@@ -20,20 +20,23 @@ struct Exercise: Identifiable, Codable, Equatable {
     var reps: Int
     var unit: Unit
     var restSeconds: Int
-    var isCompleted: Bool
+    var completedSets: Int
     var notes: String?
 
     init(id: String = UUID().uuidString, name: String, sets: Int, reps: Int, unit: Unit = .reps,
-         restSeconds: Int, isCompleted: Bool = false, notes: String? = nil) {
+         restSeconds: Int, completedSets: Int = 0, notes: String? = nil) {
         self.id = id
         self.name = name
         self.sets = sets
         self.reps = reps
         self.unit = unit
         self.restSeconds = restSeconds
-        self.isCompleted = isCompleted
+        self.completedSets = completedSets
         self.notes = notes
     }
+
+    /// Les anciennes versions cochaient l'exercice entier.
+    private enum LegacyKeys: String, CodingKey { case isCompleted }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -43,9 +46,16 @@ struct Exercise: Identifiable, Codable, Equatable {
         reps = try c.decode(Int.self, forKey: .reps)
         unit = (try? c.decode(Unit.self, forKey: .unit)) ?? .reps
         restSeconds = try c.decode(Int.self, forKey: .restSeconds)
-        isCompleted = (try? c.decode(Bool.self, forKey: .isCompleted)) ?? false
+        if let done = try? c.decode(Int.self, forKey: .completedSets) {
+            completedSets = min(max(done, 0), sets)
+        } else {
+            let old = try decoder.container(keyedBy: LegacyKeys.self)
+            completedSets = (try? old.decode(Bool.self, forKey: .isCompleted)) == true ? sets : 0
+        }
         notes = try? c.decode(String.self, forKey: .notes)
     }
+
+    var isCompleted: Bool { completedSets >= sets }
 
     /// Durée d'effort d'une série, ou `nil` pour un exercice compté en répétitions.
     var workSeconds: Int? {
@@ -54,6 +64,11 @@ struct Exercise: Identifiable, Codable, Equatable {
         case .seconds: return reps
         case .minutes: return reps * 60
         }
+    }
+
+    /// La prochaine série à faire.
+    var setLabel: String {
+        sets > 1 ? "Série \(min(completedSets + 1, sets)) sur \(sets)" : "Série unique"
     }
 
     var amountLabel: String {

@@ -9,30 +9,6 @@ extension Color {
     static let burned = Color.orange
 }
 
-extension ProgramCategory {
-    var symbol: String {
-        switch self {
-        case .beginner: return "figure.walk"
-        case .weightLoss: return "flame.fill"
-        case .muscleGain: return "dumbbell.fill"
-        case .cardio: return "figure.run"
-        case .fullBody: return "figure.strengthtraining.functional"
-        case .custom: return "slider.horizontal.3"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .beginner: return .green
-        case .weightLoss: return .orange
-        case .muscleGain: return .indigo
-        case .cardio: return .pink
-        case .fullBody: return .blue
-        case .custom: return .gray
-        }
-    }
-}
-
 extension MealType {
     var color: Color {
         switch self {
@@ -145,15 +121,15 @@ struct MacroBar: View {
 }
 
 struct SessionRow: View {
+    @Environment(DataStore.self) private var store
     let session: WorkoutSession
 
-    private var category: ProgramCategory {
-        ProgramLibrary.all.first { $0.id == session.programId }?.category ?? .custom
-    }
+    /// Une séance supprimée depuis reprend l'apparence par défaut.
+    private var style: ProgramStyle { store.program(session.programId)?.style ?? ProgramStyle() }
 
     var body: some View {
         HStack(spacing: 12) {
-            IconTile(symbol: category.symbol, color: category.color, size: 38)
+            IconTile(symbol: style.symbol, color: style.color, size: 38)
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.programName).font(.body.weight(.medium))
                 Text(session.date, format: .dateTime.weekday().day().month().hour().minute())
