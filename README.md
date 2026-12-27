@@ -2,7 +2,7 @@
 
 <img src="docs/banniere.jpg" alt="FitPlan Studio : trois écrans de l'app, nutrition, résumé et progrès" width="100%">
 
-<br><br>
+<br>
 
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-000000?style=for-the-badge&logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-0A84FF?style=for-the-badge&logo=swift&logoColor=white)
@@ -24,11 +24,11 @@ Sans compte, sans pub, sans abonnement.
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/resume.png" width="150" alt="Résumé du jour avec les anneaux"><br><sub><b>Résumé</b></sub></td>
-<td align="center"><img src="docs/programmes.png" width="150" alt="Liste des programmes"><br><sub><b>Programmes</b></sub></td>
-<td align="center"><img src="docs/chrono.png" width="150" alt="Chrono d'un exercice"><br><sub><b>Chrono</b></sub></td>
-<td align="center"><img src="docs/nutrition.png" width="150" alt="Repas de la journée"><br><sub><b>Nutrition</b></sub></td>
-<td align="center"><img src="docs/progres.png" width="150" alt="Graphiques sur 30 jours"><br><sub><b>Progrès</b></sub></td>
+<td align="center" width="20%"><img src="docs/resume.png" width="100%" alt="Résumé du jour avec les anneaux"><br><sub><b>Résumé</b></sub></td>
+<td align="center" width="20%"><img src="docs/programmes.png" width="100%" alt="Liste des programmes"><br><sub><b>Programmes</b></sub></td>
+<td align="center" width="20%"><img src="docs/chrono.png" width="100%" alt="Chrono d'un exercice"><br><sub><b>Chrono</b></sub></td>
+<td align="center" width="20%"><img src="docs/nutrition.png" width="100%" alt="Repas de la journée"><br><sub><b>Nutrition</b></sub></td>
+<td align="center" width="20%"><img src="docs/progres.png" width="100%" alt="Graphiques sur 30 jours"><br><sub><b>Progrès</b></sub></td>
 </tr>
 </table>
 <sub>Captures réalisées avec un profil fictif.</sub>
@@ -41,7 +41,7 @@ Sans compte, sans pub, sans abonnement.
 | 🏋️ **Entraînement** | 5 programmes prêts à l'emploi et un sur mesure. L'app conseille le bon selon ton niveau, ton objectif et ton matériel. |
 | ⏱️ **Chrono guidé** | Les séries et les repos s'enchaînent seuls. Calé sur l'horloge, il reste juste même en arrière-plan. |
 | 🥗 **Nutrition** | Recherche par nom, marque ou code-barres dans [Open Food Facts](https://fr.openfoodfacts.org), et 78 aliments courants disponibles hors ligne. |
-| 📊 **Progrès** | Calories dépensées et mangées, durée, séries de jours, sur la semaine ou sur 30 jours. |
+| 📊 **Progrès** | Calories dépensées et mangées, durée, séries de jours, sur la semaine ou sur 30 jours. |
 | 🎯 **Objectifs personnels** | Calories, protéines, glucides et lipides calculés à partir de ton profil. |
 | 🔒 **Vie privée** | Tout reste sur l'iPhone. Seul le texte d'une recherche d'aliment est envoyé à Open Food Facts. |
 
@@ -66,8 +66,8 @@ Dessinée en deux couches de verre avec Icon Composer : iOS choisit lui-même la
 |---|---|
 | **Métabolisme de base** | Formule de Mifflin-St Jeor |
 | **Maintien du poids** | Base × activité de la journée hors sport (1,4 / 1,6 / 1,8) + dépense moyenne des séances |
-| **Perte de poids** | −20 %, 500 kcal au plus, avec un plancher de 1 500 kcal (homme) ou 1 200 kcal (femme) |
-| **Prise de masse** | +10 %, 300 kcal au plus |
+| **Perte de poids** | −20 %, 500 kcal au plus, avec un plancher de 1 500 kcal (homme) ou 1 200 kcal (femme) |
+| **Prise de masse** | +10 %, 300 kcal au plus |
 | **Protéines** | 1,8 g/kg en perte de poids ou prise de masse, sinon 1,4 g/kg |
 | **Dépense d'une séance** | MET × 3,5 × poids ÷ 200 × minutes |
 
@@ -89,7 +89,7 @@ Choisis un simulateur, puis lance avec <kbd>⌘</kbd> <kbd>R</kbd>.
 
 > [!TIP]
 > **Sur un vrai iPhone :** dans *Signing & Capabilities*, choisis ta propre équipe.
-> Avec un compte Apple gratuit, l'app est à réinstaller tous les 7 jours.
+> Avec un compte Apple gratuit, l'app est à réinstaller tous les 7 jours.
 
 ## 🏗 Architecture
 
