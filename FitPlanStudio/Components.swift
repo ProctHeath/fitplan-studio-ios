@@ -1,137 +1,227 @@
 import SwiftUI
 
-// MARK: - Mini Chip (comme Flutter MiniChip)
-struct MiniChip: View {
-    let label: String
-    var icon: String?
+extension Color {
+    static let calories = Color.pink
+    static let protein = Color.cyan
+    static let carbs = Color.yellow
+    static let fat = Color.purple
+    static let workouts = Color.green
+    static let burned = Color.orange
+}
+
+extension ProgramCategory {
+    var symbol: String {
+        switch self {
+        case .beginner: return "figure.walk"
+        case .weightLoss: return "flame.fill"
+        case .muscleGain: return "dumbbell.fill"
+        case .cardio: return "figure.run"
+        case .fullBody: return "figure.strengthtraining.functional"
+        case .custom: return "slider.horizontal.3"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .beginner: return .green
+        case .weightLoss: return .orange
+        case .muscleGain: return .indigo
+        case .cardio: return .pink
+        case .fullBody: return .blue
+        case .custom: return .gray
+        }
+    }
+}
+
+extension MealType {
+    var color: Color {
+        switch self {
+        case .breakfast: return .orange
+        case .lunch: return .yellow
+        case .dinner: return .indigo
+        case .snack: return .green
+        }
+    }
+}
+
+enum Format {
+    static func whole(_ value: Double) -> String { Int(value.rounded()).formatted() }
+
+    static func duration(_ minutes: Int) -> String {
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let rest = minutes % 60
+        return rest == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(rest < 10 ? "0" : "")\(rest)"
+    }
+
+    static func count(_ n: Int, _ word: String) -> String { "\(n.formatted()) \(word)\(n > 1 ? "s" : "")" }
+}
+
+/// Carte unie, comme dans Santé et Forme.
+struct Card<Content: View>: View {
+    var title: String?
+    @ViewBuilder let content: Content
 
     var body: some View {
-        HStack(spacing: 4) {
-            if let icon {
-                Image(systemName: icon)
-                    .font(.system(size: 10))
-                    .foregroundColor(DesignSystem.neonBlue)
+        VStack(alignment: .leading, spacing: 14) {
+            if let title {
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
             }
-            Text(label)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(DesignSystem.textPrimary)
+            content
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(DesignSystem.surface, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(DesignSystem.divider, lineWidth: 0.5))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
     }
 }
 
-// MARK: - Info Chip (comme Flutter _InfoChip / ChipGradient)
-struct InfoChip: View {
-    let icon: String
-    let label: String
+struct IconTile: View {
+    let symbol: String
+    let color: Color
+    var size: CGFloat = 44
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 10))
-                .foregroundColor(DesignSystem.neonBlue)
-            Text(label)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(DesignSystem.textPrimary)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(.ultraThinMaterial.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.45, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(color.gradient, in: .rect(cornerRadius: size * 0.27))
+            .accessibilityHidden(true)
     }
 }
 
-// MARK: - Header Chip (comme Flutter _HeaderChip)
-struct HeaderChip: View {
-    let icon: String
-    let label: String
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 10))
-                .foregroundColor(.white.opacity(0.7))
-            Text(label)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(.ultraThinMaterial.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
-    }
-}
-
-// MARK: - Gradient Card (comme Flutter CardGradient)
-struct GradientCard<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(LinearGradient(
-                        colors: [DesignSystem.cardBg, Color(hex: "0A0A20")],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-                    .shadow(color: .black.opacity(0.3), radius: 16, x: 0, y: 6)
-            )
-    }
-}
-
-// MARK: - Neon Progress Bar (comme Flutter NeonProgressBar)
-struct NeonProgressBar: View {
+struct Ring: View {
     let progress: Double
-    var height: CGFloat = 8
-    var gradientColors: [Color] = [DesignSystem.neonBlue, DesignSystem.neonPurple]
+    let color: Color
+    var lineWidth: CGFloat = 14
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: height / 2)
-                    .fill(DesignSystem.divider)
-                    .frame(height: height)
-                RoundedRectangle(cornerRadius: height / 2)
-                    .fill(LinearGradient(colors: gradientColors, startPoint: .leading, endPoint: .trailing))
-                    .frame(width: max(0, geo.size.width * CGFloat(progress)), height: height)
-                    .shadow(color: DesignSystem.neonBlue.opacity(0.3), radius: 4, x: 0, y: 0)
-            }
+        ZStack {
+            Circle().stroke(color.opacity(0.22), lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: min(max(progress, 0), 1))
+                .stroke(color.gradient, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
         }
-        .frame(height: height)
+        .padding(lineWidth / 2)
+        .animation(.smooth(duration: 0.6), value: progress)
+        .accessibilityHidden(true)
     }
 }
 
-// MARK: - Screen Header (comme Flutter ScreenHeader)
-struct ScreenHeader: View {
-    let title: String
-    let subtitle: String
-    let icon: String
+struct Metric: View {
+    let label: String
+    let value: String
+    var unit = ""
+    var color: Color = .primary
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundColor(DesignSystem.neonBlue)
-                .frame(width: 40, height: 40)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(DesignSystem.title)
-                    .foregroundColor(DesignSystem.textPrimary)
-                Text(subtitle)
-                    .font(DesignSystem.caption)
-                    .foregroundColor(DesignSystem.textSecondary)
-            }
-            Spacer()
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).font(.subheadline).foregroundStyle(.secondary)
+            Text("\(Text(value).font(.system(.title2, design: .rounded, weight: .semibold)))\(Text(unit.isEmpty ? "" : " \(unit)").font(.system(.subheadline, design: .rounded, weight: .medium)))")
+                .foregroundStyle(color)
+                .contentTransition(.numericText())
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct MacroBar: View {
+    let label: String
+    let value: Double
+    let target: Double
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.caption).foregroundStyle(.secondary)
+            ProgressView(value: min(value, max(target, 1)), total: max(target, 1)).tint(color)
+            Text("\(Format.whole(value)) / \(Format.whole(target)) g")
+                .font(.caption.weight(.semibold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct SessionRow: View {
+    let session: WorkoutSession
+
+    private var category: ProgramCategory {
+        ProgramLibrary.all.first { $0.id == session.programId }?.category ?? .custom
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconTile(symbol: category.symbol, color: category.color, size: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.programName).font(.body.weight(.medium))
+                Text(session.date, format: .dateTime.weekday().day().month().hour().minute())
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(session.caloriesBurned) kcal").font(.body.weight(.semibold)).foregroundStyle(Color.burned)
+                Text(Format.duration(session.durationMinutes)).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Champ numérique qui accepte la virgule et se met à jour pendant la saisie.
+struct NumberField: View {
+    let title: String
+    let unit: String
+    @Binding var value: Double?
+    let range: ClosedRange<Double>
+    var decimals = false
+
+    @State private var text = ""
+    @State private var selection: TextSelection?
+    @FocusState private var isFocused: Bool
+
+    private var isInvalid: Bool { !text.isEmpty && !(value.map(range.contains) ?? false) }
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 6) {
+                TextField("0", text: $text, selection: $selection)
+                    .focused($isFocused)
+                    .keyboardType(decimals ? .decimalPad : .numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(isInvalid ? Color.red : .primary)
+                Text(unit).foregroundStyle(.secondary)
+            }
+        }
+        .onAppear {
+            if text.isEmpty, let value {
+                text = value.formatted(.number.grouping(.never).precision(.fractionLength(0...(decimals ? 1 : 0))))
+            }
+        }
+        // Toucher le champ sélectionne la valeur : on tape directement la nouvelle.
+        .onChange(of: isFocused) { _, focused in
+            guard focused, !text.isEmpty else { return }
+            Task { selection = TextSelection(range: text.startIndex..<text.endIndex) }
+        }
+        .onChange(of: text) { value = Double(text.replacingOccurrences(of: ",", with: ".")) }
+    }
+}
+
+extension View {
+    func groupedBackground() -> some View {
+        background(Color(.systemGroupedBackground))
+    }
+
+    /// Le pavé numérique n'a pas de touche retour.
+    func keyboardDoneButton() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("OK") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+            }
+        }
     }
 }

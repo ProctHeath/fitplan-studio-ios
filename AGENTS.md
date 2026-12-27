@@ -1,66 +1,33 @@
 ## Goal
-- Rewrite FitPlan Studio (Flutter fitness app) as a native SwiftUI iOS app with Apple liquid glass design
+- FitPlan Studio : app fitness native iOS (SwiftUI), en français, au design proche des apps Apple (Forme, Santé)
 
 ## Constraints & Preferences
-- Full SwiftUI rewrite, no Flutter code for iOS
-- French-language UI, dark theme with neon accents + liquid glass material (`ultraThinMaterial`)
-- Flutter original project at `~/Downloads/fitplan_studio_2` (unused for iOS)
-- iOS 18+, iPhone 15 Pro
+- SwiftUI pur, aucune dépendance externe, iOS 26+
+- Interface en français, tutoiement
+- Composants natifs (`List`, `Form`, `Tab`, Swift Charts, `.glassProminent`) et couleurs système. Pas de dégradés néon, pas d'animation de fond permanente, pas de matériau flou par carte : c'est ce qui rendait l'ancienne version lente
+- Thème sombre forcé dans `FitPlanStudioApp` ; les couleurs étant système, le mode clair reste possible
+- La version Flutter (`~/fitplan_studio_2`) sert à Android uniquement
 
-## Progress
-### Done
-- Xcode project created manually with 22+ Swift source files
-- All models + DataStore (UserDefaults persistence)
-- DemoData, ExerciseAdvice, FrenchFoods migrated from Flutter
-- DesignSystem: `ultraThinMaterial` glass cards, `AnimatedOrbs` (~15fps), neon colors, custom components
-- All screens implemented matching Flutter layout with liquid glass:
-  - **HomeView** — header with streak badge, hero stats (3 columns + net), weekly progress + chart (7 bars), quick actions row, recent sessions
-  - **ProgramsView** — recommended card, gradient header per program, info chips, progress bar, exercise suggestions
-  - **WorkoutDetailView** — gradient header 200px, progress circle + bar, exercise card with checkbox/timer, glass finish button, suggestions
-  - **NutritionView** — calorie ring + circle progress, macros (P/G/L), horizontal suggestion cards, expandable meal cards (déj/dîner/collation)
-  - **StatsView** — global grid 2×2, weekly/monthly tabs, bar + mini line chart, summary, session history
-  - **OnboardingView** — 6-step wizard (glass steps)
-  - **SettingsView** — profile, weekly goal slider, reset/clear (glass buttons)
-- **TimerStartView** — Flutter replica: set indicators, ring 220×220, info boxes, rest mode (orange countdown + progress bar), finished state (green checkmark)
-- **Performance** — orbs at ~15fps via Timer + .drawingGroup(), .compositingGroup() on glass, LazyVStack everywhere
-- **Builds & runs** on iPhone 15 Pro simulator
-- **App icon** — Default variant from Icon Composer, all sizes in Assets.xcassets/AppIcon.appiconset. Dark variant also generated but not yet configured for appearance switching.
-- **Fixed:** Added `PBXResourcesBuildPhase` to `project.pbxproj` — asset catalog (actool) was never being compiled, causing no icon to appear.
-- **Fixed:** Moved project from `~/Documents/` to `~/software/` to avoid iCloud/FileProvider xattr codesign issues.
-- **Generated:** Cutout PNGs from ChatGPT icon elements → `~/Desktop/icon_elements_cutout/`
+## Architecture
+- `DataStore` (`@Observable`) : seule source de données. Les valeurs dérivées (`stats`, `plan`, `todayMeals`…) sont recalculées quand leurs données changent, jamais dans les vues
+- `FileStorage` : JSON dans Application Support, écriture hors du fil principal. Relit les anciennes données de `UserDefaults` si aucun fichier n'existe
+- `NutritionPlan` / `Energy` : formules. `FitnessStats` : statistiques. Aucune ne dépend de SwiftUI
+- `ProgramLibrary` : programmes intégrés, recommandation, suggestions. Leur contenu vient toujours du code ; seuls les exercices cochés et le programme perso sont sauvegardés
+- `CommonFoods` : aliments courants hors ligne (moyennes pour 100 g). `OpenFoodFacts` : recherche en ligne et code-barres
 
-### In Progress
-- (none)
+## Calculs
+- Métabolisme de base : Mifflin-St Jeor
+- Maintien = base × PAL de la journée hors sport (EFSA : 1,4 / 1,6 / 1,8) + dépense moyenne des séances (MET - 1)
+- Perte de poids : -20 %, 500 kcal au plus, jamais sous 1500 (homme) / 1200 (femme) ; pas de déficit avant 18 ans ni sous un IMC de 18,5
+- Prise de masse : +10 %, 300 kcal au plus
+- Protéines 1,8 ou 1,4 g/kg (poids plafonné à un IMC de 25), lipides 30 %, glucides pour le reste
+- Séance : MET × 3,5 × poids / 200 × minutes
 
-### Known Issues
-- App icon `appearances` key for light/dark mode not supported by Xcode 26.5 actool — `"unassigned children"` warning. Dark icon files exist but need correct format.
+## Règles
+- Tout champ ajouté à un modèle sauvegardé doit être facultatif au décodage : un `decode` strict a déjà fait perdre des profils
+- Icône : `AppIcon.icon` (Icon Composer), deux couches SVG. iOS en tire seul les versions jour, nuit, transparente et teintée. Si elle change, réexporter `Logo.imageset` (écran de bienvenue). Ne pas utiliser `setAlternateIconName`, qui affiche une alerte
+- Open Food Facts : citer la source (licence ODbL), n'envoyer que le texte recherché
+- Nouveau fichier Swift : l'ajouter aussi dans `project.pbxproj` (groupe manuel)
 
-## Key Decisions
-- `.ultraThinMaterial` for all cards instead of Flutter-style solid gradient cards
-- Buttons use glass background + gradient text/icons instead of solid gradient fills
-- Program uses computed `program` lookup from `dataStore` by `programId` to reflect live state
-- Project bundle: `fitplan.studio.ios` (may need unique ID for device install)
-- Source icons from `~/Documents/fir-tplan logo/FitPlanStudio Exports/` (Default=light, Dark=dark)
-
-## Critical Context
-- Project path: `~/software/fitplan_studio_ios`
-- Xcode config: Debug, iOS 26.0, iPhone 15 Pro simulator (UDID: FD4FEB7F-6964-4D43-9543-FC014421F795)
-- No external dependencies — pure SwiftUI
-- Signing: manual via Apple ID for device install
-- Image gen script: `~/software/generate_icon.py`
-
-## Relevant Files
-- `~/software/fitplan_studio_ios/FitPlanStudio.xcodeproj/project.pbxproj`
-- `FitPlanStudio/DesignSystem.swift` — theme, orbs, glass modifier, buttons
-- `FitPlanStudio/Components.swift` — MiniChip, InfoChip, HeaderChip, ScreenHeader, NeonProgressBar
-- `FitPlanStudio/DataStore.swift` — all persistence and business logic
-- `FitPlanStudio/HomeView.swift` — accueil with all cards
-- `FitPlanStudio/ProgramsView.swift` — program list + cards
-- `FitPlanStudio/WorkoutDetailView.swift` — workout detail + timer + exercise cards
-- `FitPlanStudio/NutritionView.swift` — meals + macros + calorie ring
-- `FitPlanStudio/StatsView.swift` — charts + stats grid
-- `FitPlanStudio/OnboardingView.swift` — 6-step wizard
-- `FitPlanStudio/SettingsView.swift` — settings
-- `FitPlanStudio/Models/*.swift` — 8 model files
-- `FitPlanStudio/Data/*.swift` — DemoData, ExerciseAdvice, FrenchFoods
-- `FitPlanStudio/Assets.xcassets/AppIcon.appiconset/` — app icon (all sizes from Icon Composer)
+## Known Issues
+- Le dossier `AlternateIcons/` (ancien logo) ne sert plus et peut être supprimé

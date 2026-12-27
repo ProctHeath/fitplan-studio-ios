@@ -1,303 +1,204 @@
 import Foundation
-import SwiftUI
+import Observation
 
-class DataStore: ObservableObject {
-    @Published var programs: [WorkoutProgram] = []
-    @Published var sessions: [WorkoutSession] = []
-    @Published var allMeals: [Meal] = []
-    @Published var allStats: [DailyStats] = []
-    @Published var profile: UserProfile?
-    @Published var weeklyGoal: Int = 5
-    @Published var isLoading: Bool = true
+@MainActor @Observable
+final class DataStore {
+    private(set) var programs: [WorkoutProgram] = []
+    private(set) var sessions: [WorkoutSession] = []
+    private(set) var profile: UserProfile?
 
-    private let defaults = UserDefaults.standard
-    private let encoder = JSONEncoder()
-    private let decoder = JSONDecoder()
+    // Valeurs dérivées, recalculées seulement quand leurs données changent.
+    private(set) var stats = FitnessStats()
+    private(set) var plan: NutritionPlan?
+    private(set) var todayMeals: [MealType: Meal] = [:]
+    private(set) var todayNutrients = Nutrients()
+    private(set) var recentFoods: [Food] = []
 
-    private let programsKey = "programs"
-    private let sessionsKey = "sessions"
-    private let mealsKey = "meals"
-    private let statsKey = "stats"
-    private let profileKey = "profile"
-    private let weeklyGoalKey = "weeklyGoal"
-    private let onboardedKey = "isOnboarded"
+    @ObservationIgnored private var meals: [Meal] = []
+    @ObservationIgnored private var today: Date
+    @ObservationIgnored private let storage: FileStorage
 
-    var isOnboarded: Bool {
-        defaults.bool(forKey: onboardedKey)
+    private enum Key {
+        static let programs = "programs", sessions = "sessions", meals = "meals", profile = "profile"
     }
 
-    var todayMeals: [Meal] {
-        let today = Calendar.current.startOfDay(for: Date())
-        return allMeals.filter { Calendar.current.isDate($0.date, inSameDayAs: today) }
-    }
+    init(storage: FileStorage = FileStorage(), now: Date = .now) {
+        self.storage = storage
+        today = Calendar.fitness.startOfDay(for: now)
 
-    var todayCaloriesConsumed: Double {
-        todayMeals.reduce(0) { $0 + $1.totalCalories }
-    }
-
-    var todayCaloriesBurned: Double {
-        let today = Calendar.current.startOfDay(for: Date())
-        return sessions
-            .filter { Calendar.current.isDate($0.date, inSameDayAs: today) }
-            .reduce(0.0) { $0 + Double($1.caloriesBurned) }
-    }
-
-    var todayWorkoutsCount: Int {
-        let today = Calendar.current.startOfDay(for: Date())
-        return sessions.filter { Calendar.current.isDate($0.date, inSameDayAs: today) }.count
-    }
-
-    var winStreak: Int {
-        guard !sessions.isEmpty else { return 0 }
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        var streak = 0
-        for i in 0..<365 {
-            guard let day = calendar.date(byAdding: .day, value: -i, to: today) else { break }
-            let hasSession = sessions.contains { calendar.isDate($0.date, inSameDayAs: day) }
-            if hasSession {
-                streak += 1
-            } else if i > 0 {
-                break
-            }
+        let saved = storage.load([WorkoutProgram].self, Key.programs) ?? []
+        programs = Self.merged(saved: saved)
+        sessions = (storage.load([WorkoutSession].self, Key.sessions) ?? []).sorted { $0.date > $1.date }
+        meals = storage.load([Meal].self, Key.meals) ?? []
+        profile = storage.load(UserProfile.self, Key.profile)
+        // L'objectif hebdo était enregistré à part dans les anciennes versions.
+        if let goal = storage.takeLegacyInteger("weeklyGoal"), (1...7).contains(goal), profile != nil {
+            profile?.daysPerWeek = goal
+            if let profile { storage.save(profile, Key.profile) }
         }
-        return streak
+        plan = profile.map(NutritionPlan.init)
+        refreshMeals()
+        refreshStats()
     }
 
-    /// Plus longue suite de jours consécutifs avec au moins une séance.
-    var longestStreak: Int { longestStreak(in: sessions) }
-
-    var monthLongestStreak: Int { longestStreak(in: monthSessions) }
-
-    private func longestStreak(in sessions: [WorkoutSession]) -> Int {
-        let calendar = Calendar.current
-        let days = Set(sessions.map { calendar.startOfDay(for: $0.date) }).sorted()
-        var longest = 0
-        var current = 0
-        var previous: Date?
-        for day in days {
-            if let previous, calendar.dateComponents([.day], from: previous, to: day).day == 1 {
-                current += 1
+    /// Le contenu des programmes intégrés vient toujours de l'app ;
+    /// seuls les exercices cochés et le programme personnel sont repris.
+    private static func merged(saved: [WorkoutProgram]) -> [WorkoutProgram] {
+        ProgramLibrary.all.map { program in
+            guard let old = saved.first(where: { $0.id == program.id }) else { return program }
+            var result = program
+            if program.isCustom {
+                result.exercises = old.exercises
             } else {
-                current = 1
+                let done = Set(old.exercises.filter(\.isCompleted).map(\.id))
+                for i in result.exercises.indices {
+                    result.exercises[i].isCompleted = done.contains(result.exercises[i].id)
+                }
             }
-            longest = max(longest, current)
-            previous = day
-        }
-        return longest
-    }
-
-    /// Séances des 30 derniers jours, même période que `monthStats`.
-    var monthSessions: [WorkoutSession] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        guard let start = calendar.date(byAdding: .day, value: -29, to: today) else { return [] }
-        return sessions.filter { $0.date >= start }
-    }
-
-    var weekSessions: [WorkoutSession] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        guard let monday = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: today)) else { return [] }
-        return sessions.filter { $0.date >= monday }
-    }
-
-    var weeklyProgress: Double {
-        guard weeklyGoal > 0 else { return 0 }
-        return min(Double(weekSessions.count) / Double(weeklyGoal), 1.0)
-    }
-
-    var weeklyCaloriesChart: [Double] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        return (0..<7).map { i in
-            guard let day = calendar.date(byAdding: .day, value: -(6 - i), to: today) else { return 0 }
-            return sessions
-                .filter { calendar.isDate($0.date, inSameDayAs: day) }
-                .reduce(0.0) { $0 + Double($1.caloriesBurned) }
+            return result
         }
     }
 
-    var monthStats: [DailyStats] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        return (0..<30).map { i in
-            guard let day = calendar.date(byAdding: .day, value: -i, to: today) else {
-                return DailyStats(date: Date(), caloriesConsumed: 0, caloriesBurned: 0, workoutCount: 0, streakDay: 0)
-            }
-            let saved = allStats.first { calendar.isDate($0.date, inSameDayAs: day) }
-            if let saved = saved { return saved }
-            let dayMeals = allMeals.filter { calendar.isDate($0.date, inSameDayAs: day) }
-            let daySessions = sessions.filter { calendar.isDate($0.date, inSameDayAs: day) }
-            return DailyStats(
-                date: day,
-                caloriesConsumed: dayMeals.reduce(0) { $0 + $1.totalCalories },
-                caloriesBurned: Double(daySessions.reduce(0) { $0 + $1.caloriesBurned }),
-                workoutCount: daySessions.count,
-                streakDay: 0
-            )
-        }.reversed()
+    var weeklyGoal: Int { profile?.daysPerWeek ?? 3 }
+
+    var weight: Double { profile?.weight ?? 70 }
+
+    var recommendedProgram: WorkoutProgram? {
+        guard let profile else { return nil }
+        return program(ProgramLibrary.recommended(for: profile).id)
     }
 
-    init() {
-        loadAll()
+    func program(_ id: String) -> WorkoutProgram? { programs.first { $0.id == id } }
+
+    /// À appeler au retour dans l'app : le jour a pu changer.
+    func refreshDay(now: Date = .now) {
+        let day = Calendar.fitness.startOfDay(for: now)
+        guard day != today else { return }
+        today = day
+        refreshMeals()
+        refreshStats()
     }
 
-    func loadAll() {
-        isLoading = true
-        programs = loadArray(key: programsKey, type: WorkoutProgram.self)
-        sessions = loadArray(key: sessionsKey, type: WorkoutSession.self)
-        allMeals = loadArray(key: mealsKey, type: Meal.self)
-        allStats = loadArray(key: statsKey, type: DailyStats.self)
-        profile = loadSingle(key: profileKey, type: UserProfile.self)
-        weeklyGoal = defaults.integer(forKey: weeklyGoalKey).nonZero(or: profile?.daysPerWeek ?? 5)
+    // MARK: - Entraînement
 
-        if programs.isEmpty {
-            programs = DemoData.programs
-            savePrograms()
+    func setCompleted(_ completed: Bool, exercise exerciseId: String, in programId: String) {
+        updateProgram(programId) { program in
+            guard let i = program.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
+            program.exercises[i].isCompleted = completed
         }
-
-        isLoading = false
     }
 
-    func markOnboarded() {
-        defaults.set(true, forKey: onboardedKey)
-    }
-
-    func toggleExercise(programId: String, exerciseId: String) {
-        guard let progIdx = programs.firstIndex(where: { $0.id == programId }),
-              let exIdx = programs[progIdx].exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
-        var ex = programs[progIdx].exercises[exIdx]
-        ex.toggleCompleted()
-        programs[progIdx].exercises[exIdx] = ex
-        savePrograms()
-    }
-
-    func completeWorkout(program: WorkoutProgram) {
-        let session = WorkoutSession(
-            id: UUID().uuidString,
-            date: Date(),
-            programId: program.id,
-            programName: program.name,
-            completedExercises: program.completedCount,
-            totalExercises: program.exercises.count,
-            caloriesBurned: Int(Double(program.estimatedCalories) * program.completionRate),
-            durationMinutes: program.durationMinutes
-        )
-        sessions.insert(session, at: 0)
-        if let progIdx = programs.firstIndex(where: { $0.id == program.id }) {
-            programs[progIdx].exercises = programs[progIdx].exercises.map {
-                var e = $0
-                e.isCompleted = false
-                return e
-            }
+    func finishWorkout(_ programId: String, minutes: Int, date: Date = .now) {
+        guard let program = program(programId), program.completedCount > 0 else { return }
+        sessions.insert(WorkoutSession(
+            id: UUID().uuidString, date: date, programId: program.id, programName: program.name,
+            completedExercises: program.completedCount, totalExercises: program.exercises.count,
+            caloriesBurned: program.calories(weight: weight, minutes: minutes), durationMinutes: minutes
+        ), at: 0)
+        updateProgram(programId) { program in
+            for i in program.exercises.indices { program.exercises[i].isCompleted = false }
         }
-        saveSessions()
-        savePrograms()
-        objectWillChange.send()
+        sessionsChanged()
     }
 
-    func addExerciseToCustom(_ exercise: Exercise) {
-        guard let progIdx = programs.firstIndex(where: { $0.isCustom }) else { return }
-        var ex = exercise
-        ex = Exercise(id: UUID().uuidString, name: ex.name, sets: ex.sets, reps: ex.reps, restSeconds: ex.restSeconds, isCompleted: false, notes: ex.notes, category: ex.category)
-        programs[progIdx].exercises.append(ex)
-        savePrograms()
+    func deleteSession(_ id: String) {
+        sessions.removeAll { $0.id == id }
+        sessionsChanged()
     }
 
-    func removeExerciseFromCustom(_ exerciseId: String) {
-        guard let progIdx = programs.firstIndex(where: { $0.isCustom }) else { return }
-        programs[progIdx].exercises.removeAll { $0.id == exerciseId }
-        savePrograms()
+    func addToCustomProgram(_ exercise: Exercise) {
+        updateProgram(ProgramLibrary.customID) { $0.exercises.append(exercise) }
     }
 
-    func addFoodToMeal(_ mealType: MealType, _ food: FoodItem) {
-        let today = Calendar.current.startOfDay(for: Date())
-        let newFood = FoodItem(id: UUID().uuidString, name: food.name, calories: food.calories, protein: food.protein, carbs: food.carbs, fat: food.fat, grams: food.grams)
+    func removeFromCustomProgram(_ ids: Set<String>) {
+        updateProgram(ProgramLibrary.customID) { $0.exercises.removeAll { ids.contains($0.id) } }
+    }
 
-        if let mealIdx = allMeals.firstIndex(where: { $0.type == mealType && Calendar.current.isDate($0.date, inSameDayAs: today) }) {
-            allMeals[mealIdx].items.append(newFood)
+    private func updateProgram(_ id: String, _ change: (inout WorkoutProgram) -> Void) {
+        guard let i = programs.firstIndex(where: { $0.id == id }) else { return }
+        change(&programs[i])
+        storage.save(programs, Key.programs)
+    }
+
+    // MARK: - Alimentation
+
+    func addFood(_ item: FoodItem, to type: MealType) {
+        if let i = todayIndex(of: type) {
+            meals[i].items.append(item)
         } else {
-            allMeals.append(Meal(id: UUID().uuidString, type: mealType, date: today, items: [newFood]))
+            meals.append(Meal(id: UUID().uuidString, type: type, date: today, items: [item]))
         }
-        saveMeals()
+        mealsChanged()
     }
 
-    func removeFoodFromMeal(_ mealId: String, _ foodId: String) {
-        guard let mealIdx = allMeals.firstIndex(where: { $0.id == mealId }) else { return }
-        allMeals[mealIdx].items.removeAll { $0.id == foodId }
-        if allMeals[mealIdx].items.isEmpty {
-            allMeals.remove(at: mealIdx)
-        }
-        saveMeals()
+    func replaceFood(_ itemId: String, with item: FoodItem, in type: MealType) {
+        guard let i = todayIndex(of: type), let j = meals[i].items.firstIndex(where: { $0.id == itemId }) else { return }
+        meals[i].items[j] = item
+        mealsChanged()
     }
 
-    func saveProfile(_ profile: UserProfile) {
+    func removeFoods(_ ids: Set<String>, from type: MealType) {
+        guard let i = todayIndex(of: type) else { return }
+        meals[i].items.removeAll { ids.contains($0.id) }
+        if meals[i].items.isEmpty { meals.remove(at: i) }
+        mealsChanged()
+    }
+
+    private func todayIndex(of type: MealType) -> Int? {
+        meals.lastIndex { $0.type == type && Calendar.fitness.isDate($0.date, inSameDayAs: today) }
+    }
+
+    // MARK: - Profil et données
+
+    func save(profile: UserProfile) {
         self.profile = profile
-        saveSingle(key: profileKey, value: profile)
-        markOnboarded()
-        objectWillChange.send()
+        plan = NutritionPlan(profile: profile)
+        storage.save(profile, Key.profile)
     }
 
-    func setWeeklyGoal(_ goal: Int) {
-        weeklyGoal = goal
-        defaults.set(goal, forKey: weeklyGoalKey)
-        objectWillChange.send()
+    func clearHistory() {
+        sessions = []
+        meals = []
+        sessionsChanged()
+        mealsChanged()
     }
 
     func resetAll() {
-        programs = DemoData.programs
-        sessions = []
-        allMeals = []
-        allStats = []
+        clearHistory()
+        [Key.programs, Key.sessions, Key.meals, Key.profile, "weeklyGoal", "isOnboarded", "stats"].forEach(storage.delete)
+        programs = ProgramLibrary.all
+        plan = nil
         profile = nil
-        weeklyGoal = 5
-        defaults.dictionaryRepresentation().keys.forEach { defaults.removeObject(forKey: $0) }
-        savePrograms()
-        objectWillChange.send()
     }
 
-    func clearData() {
-        sessions = []
-        allMeals = []
-        allStats = []
-        saveSessions()
-        saveMeals()
-        saveStats()
-        objectWillChange.send()
+    // MARK: - Mises à jour
+
+    private func sessionsChanged() {
+        storage.save(sessions, Key.sessions)
+        refreshStats()
     }
 
-    // MARK: - Persistence
-    private func savePrograms() { saveArray(key: programsKey, value: programs) }
-    private func saveSessions() { saveArray(key: sessionsKey, value: sessions) }
-    private func saveMeals() { saveArray(key: mealsKey, value: allMeals) }
-    private func saveStats() { saveArray(key: statsKey, value: allStats) }
-
-    private func saveArray<T: Codable>(key: String, value: [T]) {
-        guard let data = try? encoder.encode(value) else { return }
-        defaults.set(data, forKey: key)
+    private func mealsChanged() {
+        storage.save(meals, Key.meals)
+        refreshMeals()
+        refreshStats()
     }
 
-    private func loadArray<T: Codable>(key: String, type: T.Type) -> [T] {
-        guard let data = defaults.data(forKey: key),
-              let result = try? decoder.decode([T].self, from: data) else { return [] }
-        return result
+    private func refreshStats() {
+        stats = FitnessStats(sessions: sessions, meals: meals, today: today)
     }
 
-    private func saveSingle<T: Codable>(key: String, value: T) {
-        guard let data = try? encoder.encode(value) else { return }
-        defaults.set(data, forKey: key)
-    }
+    private func refreshMeals() {
+        let current = meals.filter { Calendar.fitness.isDate($0.date, inSameDayAs: today) }
+        todayMeals = Dictionary(current.map { ($0.type, $0) }, uniquingKeysWith: { _, last in last })
+        todayNutrients = todayMeals.values.reduce(Nutrients()) { $0 + $1.nutrients }
 
-    private func loadSingle<T: Codable>(key: String, type: T.Type) -> T? {
-        guard let data = defaults.data(forKey: key),
-              let result = try? decoder.decode(T.self, from: data) else { return nil }
-        return result
-    }
-}
-
-extension Int {
-    func nonZero(or default: Int) -> Int {
-        self == 0 ? `default` : self
+        var seen = Set<String>()
+        var recent: [Food] = []
+        for item in meals.suffix(60).reversed().flatMap({ $0.items.reversed() }) {
+            guard recent.count < 12 else { break }
+            if let food = item.food, seen.insert(food.id).inserted { recent.append(food) }
+        }
+        recentFoods = recent
     }
 }

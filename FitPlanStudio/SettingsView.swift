@@ -1,164 +1,63 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject var dataStore: DataStore
-    @Environment(\.dismiss) var dismiss
-    @State private var showResetAlert = false
-    @State private var showClearAlert = false
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = ProfileDraft()
+    @State private var confirmClear = false
+    @State private var confirmReset = false
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                DesignSystem.liquidGlassBackground
-
-                ScrollView {
-                    VStack(spacing: 20) {
-                        profileSection
-                        goalSection
-                        actionsSection
+            Form {
+                IdentityFields(draft: $draft)
+                Section {
+                    Picker("Objectif", selection: $draft.goal) {
+                        ForEach(Goal.allCases) { Text($0.label).tag($0) }
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 8)
-                    .padding(.bottom, 30)
+                }
+                HabitFields(draft: $draft)
+                if let profile = draft.profile {
+                    PlanSection(profile: profile)
+                    if profile.age >= 18 {
+                        Section { LabeledContent("IMC", value: profile.bmi.formatted(.number.precision(.fractionLength(1)))) }
+                    }
+                }
+                Section {
+                    Button("Effacer l'historique", role: .destructive) { confirmClear = true }
+                        .confirmationDialog("Effacer l'historique ?", isPresented: $confirmClear, titleVisibility: .visible) {
+                            Button("Effacer les séances et les repas", role: .destructive) { store.clearHistory() }
+                        }
+                    Button("Tout réinitialiser", role: .destructive) { confirmReset = true }
+                        .confirmationDialog("Tout réinitialiser ?", isPresented: $confirmReset, titleVisibility: .visible) {
+                            Button("Effacer le profil et les données", role: .destructive) {
+                                dismiss()
+                                store.resetAll()
+                            }
+                        }
+                } footer: {
+                    Text("Aliments en ligne : Open Food Facts, licence ODbL. Seul le texte recherché est envoyé.")
                 }
             }
-            .navigationTitle("Réglages")
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
+            .navigationTitle("Profil")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Fermer") { dismiss() }
-                        .foregroundColor(DesignSystem.neonBlue)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }
                 }
-            }
-            .alert("Tout réinitialiser ?", isPresented: $showResetAlert) {
-                Button("Annuler", role: .cancel) {}
-                Button("Réinitialiser", role: .destructive) {
-                    dataStore.resetAll()
-                    dismiss()
-                }
-            } message: {
-                Text("Toutes les données seront effacées.")
-            }
-            .alert("Effacer l'historique ?", isPresented: $showClearAlert) {
-                Button("Annuler", role: .cancel) {}
-                Button("Effacer", role: .destructive) {
-                    dataStore.clearData()
-                }
-            } message: {
-                Text("Les séances et repas seront supprimés.")
-            }
-        }
-    }
-
-    private var profileSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Profil")
-                .font(DesignSystem.title)
-                .foregroundColor(DesignSystem.textPrimary)
-
-            if let profile = dataStore.profile {
-                DesignSystem.glassCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            ProfileCircle(profile: profile)
-                                .scaleEffect(0.8)
-                            VStack(alignment: .leading) {
-                                Text(profile.firstName)
-                                    .font(DesignSystem.headline)
-                                    .foregroundColor(DesignSystem.textPrimary)
-                                Text(profile.goalLabel)
-                                    .font(DesignSystem.caption)
-                                    .foregroundColor(DesignSystem.textSecondary)
-                            }
-                        }
-                        Divider().background(DesignSystem.divider)
-                        HStack {
-                            Text("IMC")
-                            Spacer()
-                            Text(String(format: "%.1f", profile.bmi))
-                                .foregroundColor(DesignSystem.neonBlue)
-                        }
-                        HStack {
-                            Text("\(Int(profile.age)) ans")
-                            Spacer()
-                            Text("\(Int(profile.weight)) kg / \(Int(profile.height)) cm")
-                        }
-                        Picker("Genre", selection: Binding(
-                            get: { profile.gender },
-                            set: { newGender in
-                                var updated = profile
-                                updated.gender = newGender
-                                dataStore.saveProfile(updated)
-                            }
-                        )) {
-                            Text("Homme").tag("homme")
-                            Text("Femme").tag("femme")
-                        }
-                        .pickerStyle(.segmented)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Enregistrer", systemImage: "checkmark") {
+                        if let profile = draft.profile { store.save(profile: profile) }
+                        dismiss()
                     }
-                    .font(DesignSystem.body)
-                    .foregroundColor(DesignSystem.textSecondary)
-                    .padding()
-                }
-            } else {
-                DesignSystem.glassCard {
-                    Text("Aucun profil")
-                        .font(DesignSystem.body)
-                        .foregroundColor(DesignSystem.textSecondary)
-                        .padding()
+                    .disabled(draft.profile == nil)
                 }
             }
         }
-    }
-
-    private var goalSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Objectif hebdomadaire")
-                .font(DesignSystem.title)
-                .foregroundColor(DesignSystem.textPrimary)
-
-            DesignSystem.glassCard {
-                VStack(spacing: 8) {
-                    HStack {
-                        Text("\(dataStore.weeklyGoal) séances/semaine")
-                            .font(DesignSystem.headline)
-                            .foregroundColor(DesignSystem.textPrimary)
-                        Spacer()
-                    }
-                    Slider(value: Binding(
-                        get: { Double(dataStore.weeklyGoal) },
-                        set: { dataStore.setWeeklyGoal(Int($0)) }
-                    ), in: 1...7, step: 1)
-                    .tint(DesignSystem.neonBlue)
-                }
-                .padding()
-            }
-        }
-    }
-
-    private var actionsSection: some View {
-        VStack(spacing: 12) {
-            DesignSystem.GlassButton(title: "Effacer l'historique", systemImage: "trash") {
-                showClearAlert = true
-            }
-
-            Button(role: .destructive) {
-                showResetAlert = true
-            } label: {
-                HStack {
-                    Image(systemName: "arrow.counterclockwise")
-                    Text("Réinitialiser tout")
-                }
-                .font(DesignSystem.headline)
-                .foregroundColor(.red)
-                .padding()
-                .frame(maxWidth: .infinity)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(.red.opacity(0.3), lineWidth: 0.5)
-                )
-            }
+        .onAppear {
+            if let profile = store.profile { draft = ProfileDraft(profile) }
         }
     }
 }

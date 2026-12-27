@@ -1,93 +1,126 @@
 import Foundation
 
+enum Gender: String, Codable, CaseIterable, Identifiable {
+    case homme, femme
+    var id: Self { self }
+    var label: String { self == .homme ? "Homme" : "Femme" }
+}
+
+enum Goal: String, Codable, CaseIterable, Identifiable {
+    case weightLoss = "weight_loss"
+    case muscleGain = "muscle_gain"
+    case cardio
+    case general
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .weightLoss: return "Perte de poids"
+        case .muscleGain: return "Prise de masse"
+        case .cardio: return "Cardio et endurance"
+        case .general: return "Forme générale"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .weightLoss: return "Perdre du gras en douceur"
+        case .muscleGain: return "Construire du muscle"
+        case .cardio: return "Gagner en souffle"
+        case .general: return "Rester actif et en forme"
+        }
+    }
+}
+
+enum Level: String, Codable, CaseIterable, Identifiable {
+    case beginner, intermediate, advanced
+    var id: Self { self }
+    var label: String {
+        switch self {
+        case .beginner: return "Débutant"
+        case .intermediate: return "Intermédiaire"
+        case .advanced: return "Avancé"
+        }
+    }
+}
+
+/// Activité de la journée, hors sport : le sport est compté à part.
+enum DailyActivity: String, Codable, CaseIterable, Identifiable {
+    case sedentary, moderate, active
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .sedentary: return "Plutôt assis"
+        case .moderate: return "Souvent debout"
+        case .active: return "Très physique"
+        }
+    }
+
+    /// Niveau d'activité physique (PAL) de l'EFSA.
+    var factor: Double {
+        switch self {
+        case .sedentary: return 1.4
+        case .moderate: return 1.6
+        case .active: return 1.8
+        }
+    }
+}
+
 struct UserProfile: Codable, Equatable {
+    static let ageRange = 12.0...100.0
+    static let heightRange = 100.0...230.0
+    static let weightRange = 30.0...300.0
+
     var firstName: String
     var age: Int
     var weight: Double
     var height: Double
-    var goal: String
+    var gender: Gender
+    var goal: Goal
+    var activity: DailyActivity
     var daysPerWeek: Int
     var equipment: [String]
-    var level: String
-    var preferences: [String]
-    var gender: String
+    var level: Level
+    var preferences: [String] = []
 
-    var goalLabel: String {
-        switch goal {
-        case "weight_loss": return "Perte de poids"
-        case "muscle_gain": return "Prise de masse"
-        case "cardio": return "Cardio & Endurance"
-        default: return "Forme générale"
-        }
-    }
+    var hasEquipment: Bool { !equipment.isEmpty }
 
     var bmi: Double {
-        let h = height / 100
-        guard h > 0 else { return 0 }
-        return weight / (h * h)
+        let meters = height / 100
+        guard meters > 0 else { return 0 }
+        return weight / (meters * meters)
     }
 
-    /// Objectif calorique journalier (Harris-Benedict), même calcul que la version Android.
-    var dailyCalorieGoal: Int {
-        let bmr: Double
-        if gender == "femme" {
-            bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * Double(age))
-        } else {
-            bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * Double(age))
-        }
-
-        let multiplier: Double
-        switch daysPerWeek {
-        case 1, 2: multiplier = 1.2
-        case 3, 4: multiplier = 1.375
-        case 5, 6: multiplier = 1.55
-        default: multiplier = 1.725
-        }
-
-        let tdee = bmr * multiplier
-        switch goal {
-        case "weight_loss": return Int((tdee - 400).rounded())
-        case "muscle_gain": return Int((tdee + 300).rounded())
-        default: return Int(tdee.rounded())
-        }
-    }
-
-    init(
-        firstName: String,
-        age: Int,
-        weight: Double,
-        height: Double,
-        goal: String,
-        daysPerWeek: Int,
-        equipment: [String],
-        level: String,
-        preferences: [String],
-        gender: String = "homme"
-    ) {
+    init(firstName: String, age: Int, weight: Double, height: Double, gender: Gender, goal: Goal,
+         activity: DailyActivity, daysPerWeek: Int, hasEquipment: Bool, level: Level) {
         self.firstName = firstName
         self.age = age
         self.weight = weight
         self.height = height
-        self.goal = goal
-        self.daysPerWeek = daysPerWeek
-        self.equipment = equipment
-        self.level = level
-        self.preferences = preferences
         self.gender = gender
+        self.goal = goal
+        self.activity = activity
+        self.daysPerWeek = daysPerWeek
+        self.equipment = hasEquipment ? ["basic"] : []
+        self.level = level
     }
 
+    /// Les champs ajoutés au fil des versions ont une valeur par défaut :
+    /// un ancien profil doit toujours pouvoir être relu.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         firstName = try c.decode(String.self, forKey: .firstName)
         age = try c.decode(Int.self, forKey: .age)
         weight = try c.decode(Double.self, forKey: .weight)
         height = try c.decode(Double.self, forKey: .height)
-        goal = try c.decode(String.self, forKey: .goal)
         daysPerWeek = try c.decode(Int.self, forKey: .daysPerWeek)
-        equipment = try c.decode([String].self, forKey: .equipment)
-        level = try c.decode(String.self, forKey: .level)
-        preferences = try c.decode([String].self, forKey: .preferences)
-        // Absent des profils créés avant l'ajout du genre.
-        gender = try c.decodeIfPresent(String.self, forKey: .gender) ?? "homme"
+        gender = (try? c.decode(Gender.self, forKey: .gender)) ?? .homme
+        goal = (try? c.decode(Goal.self, forKey: .goal)) ?? .general
+        activity = (try? c.decode(DailyActivity.self, forKey: .activity)) ?? .sedentary
+        level = (try? c.decode(Level.self, forKey: .level)) ?? .beginner
+        equipment = (try? c.decode([String].self, forKey: .equipment)) ?? []
+        preferences = (try? c.decode([String].self, forKey: .preferences)) ?? []
     }
 }

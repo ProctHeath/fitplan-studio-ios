@@ -1,40 +1,27 @@
 import SwiftUI
 
+enum AppTab: Hashable {
+    case summary, programs, nutrition, stats
+}
+
 struct MainTabView: View {
-    @EnvironmentObject var dataStore: DataStore
-    @State private var selectedTab = 0
+    @State private var selection = AppTab.summary
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            HomeView(selectedTab: $selectedTab)
-                .tabItem {
-                    Image(systemName: "house.fill")
-                    Text("Accueil")
-                }
-                .tag(0)
-
-            ProgramsView()
-                .tabItem {
-                    Image(systemName: "dumbbell.fill")
-                    Text("Programmes")
-                }
-                .tag(1)
-
-            NutritionView()
-                .tabItem {
-                    Image(systemName: "leaf.fill")
-                    Text("Nutrition")
-                }
-                .tag(2)
-
-            StatsView()
-                .tabItem {
-                    Image(systemName: "chart.bar.fill")
-                    Text("Statistiques")
-                }
-                .tag(3)
+        TabView(selection: $selection) {
+            Tab("Résumé", systemImage: "heart.text.square.fill", value: .summary) {
+                HomeView(selection: $selection)
+            }
+            Tab("Programmes", systemImage: "dumbbell.fill", value: .programs) {
+                ProgramsView()
+            }
+            Tab("Nutrition", systemImage: "fork.knife", value: .nutrition) {
+                NutritionView()
+            }
+            Tab("Progrès", systemImage: "chart.bar.fill", value: .stats) {
+                StatsView()
+            }
         }
-        .preferredColorScheme(.dark)
-        .tint(DesignSystem.neonBlue)
+        .tabBarMinimizeBehavior(.onScrollDown)
     }
 }

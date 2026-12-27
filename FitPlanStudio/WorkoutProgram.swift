@@ -8,28 +8,17 @@ enum ProgramCategory: Int, Codable, CaseIterable {
     case fullBody
     case custom
 
-    var label: String {
+    /// Intensité moyenne (MET), d'après le Compendium of Physical Activities.
+    var met: Double {
         switch self {
-        case .beginner: return "Débutant"
-        case .weightLoss: return "Perte de poids"
-        case .muscleGain: return "Prise de masse"
-        case .cardio: return "Cardio"
-        case .fullBody: return "Full Body"
-        case .custom: return "Personnalisé"
+        case .beginner: return 3.8
+        case .weightLoss: return 8.0
+        case .muscleGain: return 5.0
+        case .cardio: return 7.0
+        case .fullBody: return 5.5
+        case .custom: return 5.0
         }
     }
-
-    var emoji: String {
-        switch self {
-        case .beginner: return "🌱"
-        case .weightLoss: return "🔥"
-        case .muscleGain: return "💪"
-        case .cardio: return "🏃"
-        case .fullBody: return "⚡"
-        case .custom: return "✨"
-        }
-    }
-
 }
 
 struct WorkoutProgram: Identifiable, Codable, Equatable {
@@ -39,38 +28,24 @@ struct WorkoutProgram: Identifiable, Codable, Equatable {
     var category: ProgramCategory
     var difficulty: String
     var exercises: [Exercise]
-    var estimatedCalories: Int
     var durationMinutes: Int
-    var isCustom: Bool
+    var isCustom: Bool = false
+
+    var completedCount: Int { exercises.count(where: \.isCompleted) }
 
     var completionRate: Double {
+        exercises.isEmpty ? 0 : Double(completedCount) / Double(exercises.count)
+    }
+
+    /// Un programme personnalisé dure ce que durent ses exercices.
+    var plannedMinutes: Int {
+        guard isCustom else { return durationMinutes }
         guard !exercises.isEmpty else { return 0 }
-        return Double(exercises.filter(\.isCompleted).count) / Double(exercises.count)
+        let seconds = exercises.reduce(0) { $0 + $1.estimatedSeconds } + (exercises.count - 1) * 60
+        return max(5, Int((Double(seconds) / 60).rounded()))
     }
 
-    var completedCount: Int {
-        exercises.filter(\.isCompleted).count
-    }
-
-    init(
-        id: String,
-        name: String,
-        description: String,
-        category: ProgramCategory,
-        difficulty: String,
-        exercises: [Exercise],
-        estimatedCalories: Int,
-        durationMinutes: Int,
-        isCustom: Bool = false
-    ) {
-        self.id = id
-        self.name = name
-        self.description = description
-        self.category = category
-        self.difficulty = difficulty
-        self.exercises = exercises
-        self.estimatedCalories = estimatedCalories
-        self.durationMinutes = durationMinutes
-        self.isCustom = isCustom
+    func calories(weight: Double, minutes: Int) -> Int {
+        Int(Energy.burned(met: category.met, weight: weight, minutes: Double(minutes)).rounded())
     }
 }

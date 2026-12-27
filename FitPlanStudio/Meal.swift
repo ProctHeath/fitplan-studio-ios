@@ -1,10 +1,12 @@
 import Foundation
 
-enum MealType: Int, Codable, CaseIterable {
+enum MealType: Int, Codable, CaseIterable, Identifiable {
     case breakfast
     case lunch
     case dinner
     case snack
+
+    var id: Self { self }
 
     var label: String {
         switch self {
@@ -15,21 +17,21 @@ enum MealType: Int, Codable, CaseIterable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .breakfast: return "☀️"
-        case .lunch: return "🥗"
-        case .dinner: return "🌙"
-        case .snack: return "🍎"
-        }
-    }
-
-    var systemImage: String {
+    var symbol: String {
         switch self {
         case .breakfast: return "sunrise.fill"
         case .lunch: return "sun.max.fill"
-        case .dinner: return "moon.stars.fill"
-        case .snack: return "leaf.fill"
+        case .dinner: return "moon.fill"
+        case .snack: return "carrot.fill"
+        }
+    }
+
+    static func suggested(at date: Date = .now, calendar: Calendar = .current) -> MealType {
+        switch calendar.component(.hour, from: date) {
+        case 4..<11: return .breakfast
+        case 11..<15: return .lunch
+        case 18..<24: return .dinner
+        default: return .snack
         }
     }
 }
@@ -40,23 +42,7 @@ struct Meal: Identifiable, Codable, Equatable {
     var date: Date
     var items: [FoodItem]
 
-    var totalCalories: Double {
-        items.reduce(0) { $0 + $1.calories }
-    }
-    var totalProtein: Double {
-        items.reduce(0) { $0 + $1.protein }
-    }
-    var totalCarbs: Double {
-        items.reduce(0) { $0 + $1.carbs }
-    }
-    var totalFat: Double {
-        items.reduce(0) { $0 + $1.fat }
-    }
-
-    init(id: String, type: MealType, date: Date, items: [FoodItem]) {
-        self.id = id
-        self.type = type
-        self.date = date
-        self.items = items
+    var nutrients: Nutrients {
+        items.reduce(Nutrients()) { $0 + $1.nutrients }
     }
 }
