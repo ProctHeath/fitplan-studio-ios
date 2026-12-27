@@ -118,6 +118,6 @@ La même app existe en Flutter, avec les mêmes calculs et les composants d'orig
 
 <div align="center">
 <b>© 2026 TECHXCORP Dev Ind. All rights reserved.</b><br>
-<sub>Voir la <a href="LICENSE">licence</a>. Contact : <a href="mailto:contact@techxcorp.dev">contact@techxcorp.dev</a></sub><br>
+<sub>Installation autorisée pour un usage personnel uniquement, voir la <a href="LICENSE">licence</a>. Contact : <a href="mailto:contact@techxcorp.dev">contact@techxcorp.dev</a></sub><br>
 <sub>Données alimentaires : <a href="https://fr.openfoodfacts.org">Open Food Facts</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</sub>
 </div>
