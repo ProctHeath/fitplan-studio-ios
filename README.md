@@ -80,16 +80,16 @@ Dessinée en deux couches de verre avec Icon Composer : iOS choisit lui-même la
 **Il faut** un Mac avec Xcode 26 ou plus récent, et un simulateur ou un iPhone sous iOS 26 ou plus récent.
 
 ```bash
-git clone git@github.com:ProctHeath/fitplan-studio-ios.git
+git clone https://github.com/ProctHeath/fitplan-studio-ios.git
 cd fitplan-studio-ios
 open FitPlanStudio.xcodeproj
 ```
 
 Choisis un simulateur, puis lance avec <kbd>⌘</kbd> <kbd>R</kbd>.
 
-> [!TIP]
-> **Sur un vrai iPhone :** dans *Signing & Capabilities*, choisis ta propre équipe.
-> Avec un compte Apple gratuit, l'app est à réinstaller tous les 7 jours.
+### 📲 Sur ton iPhone
+
+Pas besoin de l'App Store ni de compte payant : suis le **[tuto pas à pas](docs/INSTALLER-SUR-IPHONE.md)**, du mode développeur à la première ouverture.
 
 ## 🏗 Architecture
 
