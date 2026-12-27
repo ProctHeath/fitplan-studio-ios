@@ -32,6 +32,7 @@
 - Tout champ ajouté à un modèle sauvegardé doit être facultatif au décodage : un `decode` strict a déjà fait perdre des profils
 - Icône : `AppIcon.icon` (Icon Composer), deux couches SVG. iOS en tire seul les versions jour, nuit, transparente et teintée. Si elle change, réexporter `Logo.imageset` (écran de bienvenue). Ne pas utiliser `setAlternateIconName`, qui affiche une alerte
 - Open Food Facts : citer la source (licence ODbL), n'envoyer que le texte recherché
+- Release : mettre à jour la version dans les deux `Info.plist` et le projet, puis envoyer l'étiquette annotée `vX.Y.Z`. Son message devient le texte de la release (`.github/workflows/release.yml`). Ne jamais publier d'app signée
 - L'identifiant de `FitPlanActivite` doit commencer par celui de l'app
 - Nouveau fichier Swift : l'ajouter aussi dans `project.pbxproj` (groupe manuel)
 

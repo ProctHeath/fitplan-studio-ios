@@ -90,7 +90,7 @@ Choisis un simulateur, puis lance avec <kbd>⌘</kbd> <kbd>R</kbd>.
 
 ### 📲 Sur ton iPhone
 
-Pas besoin de l'App Store ni de compte payant : suis le **[tuto pas à pas](docs/INSTALLER-SUR-IPHONE.md)**, du mode développeur à la première ouverture.
+Pas besoin de l'App Store ni de compte payant : suis le **[tuto pas à pas](docs/INSTALLER-SUR-IPHONE.md)**, du mode développeur à la première ouverture. Les nouveautés de chaque version sont dans les [Releases](https://github.com/ProctHeath/fitplan-studio-ios/releases).
 
 ## 🏗 Architecture
 
