@@ -108,11 +108,15 @@ final class DataStore {
         workout = ActiveWorkout(programId: programId, startedAt: date, exerciseId: program.nextExercise(from: nil)?.id)
     }
 
+    /// Le temps de se mettre en place avant une série chronométrée.
+    static let leadIn: TimeInterval = 3
+
     /// Passe à un autre exercice. Un repos en cours continue.
     func selectExercise(_ id: String) {
-        guard workout?.exerciseId != id else { return }
-        workout?.exerciseId = id
-        if case .work = workout?.phase { workout?.phase = .ready }
+        guard var workout, workout.exerciseId != id else { return }
+        workout.exerciseId = id
+        if case .rest = workout.phase {} else { workout.phase = .ready }
+        self.workout = workout
     }
 
     /// Une série de plus lance le repos, sauf si c'était la dernière de la séance.
@@ -124,23 +128,36 @@ final class DataStore {
             program.exercises[i].completedSets = min(max(count, 0), exercise.sets)
         }
         let next = program(programId)?.nextExercise(from: id)
-        workout?.exerciseId = next?.id
+        guard var workout else { return }
+        workout.exerciseId = next?.id
+        workout.restEndedAt = nil
         if count > exercise.completedSets, next != nil, exercise.restSeconds > 0 {
-            workout?.phase = .rest(.init(ends: date.addingTimeInterval(Double(exercise.restSeconds)), total: exercise.restSeconds))
+            workout.phase = .rest(.init(ends: date.addingTimeInterval(Double(exercise.restSeconds)), total: exercise.restSeconds))
         } else {
-            workout?.phase = .ready
+            workout.phase = .ready
+        }
+        self.workout = workout
+    }
+
+    func startSet(at date: Date = .now) {
+        guard var workout, let exercise = currentExercise else { return }
+        workout.restEndedAt = nil
+        workout.phase = exercise.workSeconds.map {
+            .work(.init(ends: date.addingTimeInterval(Self.leadIn + Double($0)), total: $0))
+        } ?? .lift
+        self.workout = workout
+    }
+
+    func cancelSet() {
+        switch workout?.phase {
+        case .lift, .work: workout?.phase = .ready
+        default: break
         }
     }
 
     func finishSet(at date: Date = .now) {
         guard let workout, let exercise = currentExercise else { return }
         setCompletedSets(exercise.completedSets + 1, exercise: exercise.id, in: workout.programId, at: date)
-    }
-
-    /// Lance le décompte d'une série à tenir.
-    func startTimedSet(at date: Date = .now) {
-        guard let seconds = currentExercise?.workSeconds else { return }
-        workout?.phase = .work(.init(ends: date.addingTimeInterval(Double(seconds)), total: seconds))
     }
 
     func extendRest(by seconds: Int = 15) {
@@ -150,36 +167,39 @@ final class DataStore {
         workout?.phase = .rest(countdown)
     }
 
-    /// Après le repos, un exercice chronométré déjà commencé repart seul.
-    func endRest(at date: Date = .now) {
-        guard case .rest = workout?.phase else { return }
+    /// Écourte le repos : la série suivante part aussitôt, un nouvel exercice est d'abord présenté.
+    private func skipRest(at date: Date) {
         workout?.phase = .ready
-        if let exercise = currentExercise, exercise.completedSets > 0 { startTimedSet(at: date) }
+        workout?.restEndedAt = nil
+        if let exercise = currentExercise, exercise.completedSets > 0 { startSet(at: date) }
     }
 
-    func countdownEnded(now: Date = .now) {
-        switch workout?.phase {
-        case .work(let countdown): finishSet(at: countdown.ends)
-        case .rest: endRest(at: now)
-        case .ready, nil: break
-        }
-    }
-
-    /// Rattrape les décomptes finis pendant que l'app était suspendue.
+    /// Rattrape les décomptes finis, y compris pendant que l'app était suspendue.
     func catchUp(now: Date = .now) {
-        while let countdown = workout?.countdown, countdown.ends <= now { countdownEnded(now: now) }
+        while var workout, let countdown = workout.countdown, countdown.ends <= now {
+            if case .work = workout.phase {
+                finishSet(at: countdown.ends)
+            } else {
+                workout.phase = .ready
+                workout.restEndedAt = countdown.ends
+                self.workout = workout
+            }
+        }
     }
 
     /// Une action qui ne correspond plus à l'étape en cours est ignorée.
     func perform(_ action: WorkoutAction, at date: Date = .now) {
         catchUp(now: date)
-        guard let stage = workoutState?.now else { return }
-        switch action {
-        case .addRest: extendRest()
-        case .skipRest: endRest(at: date)
-        case .startTimer where stage.action == action: startTimedSet(at: date)
-        case .finishSet where stage.action == action: finishSet(at: date)
-        case .startTimer, .finishSet: break
+        guard let workout else { return }
+        switch (action, workout.phase) {
+        case (.startSet, .ready): startSet(at: date)
+        case (.finishSet, .lift): finishSet(at: date)
+        case (.finishSet, .work(let countdown)) where countdown.starts <= date: finishSet(at: date)
+        case (.addRest, .rest): extendRest()
+        case (.skipRest, .rest): skipRest(at: date)
+        // Le repos vient de finir, mais l'écran verrouillé l'affichait encore.
+        case (.skipRest, .ready) where workout.restEndedAt != nil: skipRest(at: date)
+        default: break
         }
     }
 
@@ -187,22 +207,25 @@ final class DataStore {
     var workoutState: WorkoutState? {
         guard let workout, let program = program(workout.programId) else { return nil }
         guard let exercise = currentExercise else { return WorkoutState(now: Self.doneStage) }
-        let ready = Self.stage(for: exercise)
+        var stage = Self.stage(for: exercise)
         switch workout.phase {
         case .ready:
-            return WorkoutState(now: ready)
+            stage.start = workout.restEndedAt
+            return WorkoutState(now: stage)
+        case .lift:
+            stage.kind = .work
+            return WorkoutState(now: stage)
         case .rest(let countdown):
-            return WorkoutState(now: Self.restStage(before: exercise, from: countdown.starts, to: countdown.ends), next: ready)
+            return WorkoutState(now: Self.restStage(before: exercise, from: countdown.starts, to: countdown.ends), next: stage)
         case .work(let countdown):
-            var work = ready
-            work.kind = .work
-            work.start = countdown.starts
-            work.end = countdown.ends
-            guard let following = Self.exercise(after: exercise, in: program) else { return WorkoutState(now: work, next: Self.doneStage) }
+            stage.kind = .work
+            stage.start = countdown.starts
+            stage.end = countdown.ends
+            guard let following = Self.exercise(after: exercise, in: program) else { return WorkoutState(now: stage, next: Self.doneStage) }
             let restEnds = countdown.ends.addingTimeInterval(Double(exercise.restSeconds))
             let next = exercise.restSeconds > 0
                 ? Self.restStage(before: following, from: countdown.ends, to: restEnds) : Self.stage(for: following)
-            return WorkoutState(now: work, next: next)
+            return WorkoutState(now: stage, next: next)
         }
     }
 
@@ -228,13 +251,14 @@ final class DataStore {
     private static let doneStage = WorkoutStage(kind: .done, title: "Bravo !", detail: "Toutes les séries sont faites")
 
     private static func stage(for exercise: Exercise) -> WorkoutStage {
-        WorkoutStage(kind: .ready, title: exercise.name, detail: exercise.setLabel,
-                     amount: exercise.amountLabel, isTimed: exercise.workSeconds != nil)
+        WorkoutStage(kind: exercise.completedSets > 0 ? .ready : .intro, title: exercise.name, detail: exercise.setLabel,
+                     amount: exercise.amountLabel, set: exercise.completedSets + 1)
     }
 
     private static func restStage(before exercise: Exercise, from start: Date, to end: Date) -> WorkoutStage {
-        let next = exercise.completedSets > 0 ? exercise.setLabel.lowercased() : exercise.name
-        return WorkoutStage(kind: .rest, title: "Repos", detail: "Ensuite : \(next)", start: start, end: end)
+        let isNew = exercise.completedSets == 0
+        return WorkoutStage(kind: .rest, title: "Repos", detail: "Ensuite : \(isNew ? exercise.name : exercise.setLabel.lowercased())",
+                            set: exercise.completedSets + 1, isNewExercise: isNew, start: start, end: end)
     }
 
     /// L'exercice à faire une fois la série en cours validée.
@@ -243,6 +267,14 @@ final class DataStore {
         guard let i = program.exercises.firstIndex(where: { $0.id == exercise.id }) else { return nil }
         program.exercises[i].completedSets += 1
         return program.nextExercise(from: exercise.id)
+    }
+
+    /// Temps réel si la séance a été suivie dans l'app, sinon durée prévue pour les séries faites.
+    func suggestedMinutes(for program: WorkoutProgram, now: Date = .now) -> Int {
+        let startedAt = workout?.programId == program.id ? workout?.startedAt : nil
+        let elapsed = startedAt.map { Int(now.timeIntervalSince($0) / 60) } ?? 0
+        let planned = Int((Double(program.plannedMinutes) * program.completionRate).rounded())
+        return min(max((10...240).contains(elapsed) ? elapsed : planned, 5), 240)
     }
 
     func finishWorkout(_ programId: String, minutes: Int, date: Date = .now) {
@@ -303,6 +335,19 @@ final class DataStore {
         updateProgram(programId) { $0.exercises.removeAll { $0.id == id } }
         if workout?.programId == programId, workout?.exerciseId == id {
             workout?.exerciseId = program(programId)?.nextExercise(from: nil)?.id
+            workout?.phase = .ready
+        }
+    }
+
+    func updateExercise(_ exercise: Exercise, in programId: String) {
+        var exercise = exercise
+        exercise.completedSets = min(exercise.completedSets, exercise.sets)
+        updateProgram(programId) { program in
+            guard let i = program.exercises.firstIndex(where: { $0.id == exercise.id }) else { return }
+            program.exercises[i] = exercise
+        }
+        if workout?.programId == programId, workout?.exerciseId == exercise.id {
+            workout?.exerciseId = program(programId)?.nextExercise(from: exercise.id)?.id
             workout?.phase = .ready
         }
     }

@@ -64,16 +64,6 @@ private extension ActivityViewContext<WorkoutActivityAttributes> {
     var stage: WorkoutStage { isStale ? state.next ?? state.now : state.now }
 }
 
-private extension WorkoutStage {
-    func tint(_ style: ProgramStyle) -> Color {
-        switch kind {
-        case .rest: return .orange
-        case .done: return .green
-        case .ready, .work: return style.color
-        }
-    }
-}
-
 private struct LockScreenView: View {
     let stage: WorkoutStage
     let attributes: WorkoutActivityAttributes
@@ -101,7 +91,7 @@ private struct StageIcon: View {
         switch stage.kind {
         case .rest: return "timer"
         case .done: return "checkmark"
-        case .ready, .work: return style.symbol
+        case .intro, .ready, .work: return style.symbol
         }
     }
 
@@ -167,8 +157,7 @@ private struct StageButtons: View {
                     .accessibilityLabel("Ajouter 15 secondes de repos")
                 }
                 Button(intent: WorkoutIntent(action)) {
-                    // iOS peut mettre une minute à remplacer un repos fini : ce libellé reste juste à 0:00.
-                    Text(stage.kind == .rest ? "Série suivante" : stage.actionTitle).font(.subheadline.weight(.semibold))
+                    Text(stage.actionTitle).font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 5)
                 }
                 .buttonStyle(.borderedProminent).tint(tint)

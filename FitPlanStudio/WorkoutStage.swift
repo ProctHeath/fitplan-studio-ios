@@ -2,13 +2,17 @@ import Foundation
 
 /// Ce que l'utilisateur peut faire depuis l'app, l'écran verrouillé ou la Dynamic Island.
 enum WorkoutAction: String, Codable, Sendable {
-    case finishSet, startTimer, skipRest, addRest
+    case startSet, finishSet, skipRest, addRest
 }
 
 /// Une étape de la séance, prête à afficher.
 struct WorkoutStage: Codable, Hashable, Sendable {
     enum Kind: String, Codable, Sendable {
-        case ready, work, rest, done
+        /// Présente un exercice avant sa première série.
+        case intro
+        /// Attend que l'utilisateur lance la série suivante.
+        case ready
+        case work, rest, done
     }
 
     var kind: Kind
@@ -16,7 +20,11 @@ struct WorkoutStage: Codable, Hashable, Sendable {
     var detail: String
     /// Quantité à faire (« 10 rép. ») quand aucun décompte ne tourne.
     var amount = ""
-    var isTimed = false
+    /// La série à faire, ou celle qui suit le repos.
+    var set = 1
+    /// Repos avant un nouvel exercice.
+    var isNewExercise = false
+    /// Début du décompte ; pour une série en attente, fin du repos.
     var start: Date?
     var end: Date?
 
@@ -27,20 +35,22 @@ struct WorkoutStage: Codable, Hashable, Sendable {
 
     var action: WorkoutAction? {
         switch kind {
-        case .ready: return isTimed ? .startTimer : .finishSet
+        case .intro, .ready: return .startSet
         case .work: return .finishSet
         case .rest: return .skipRest
         case .done: return nil
         }
     }
 
+    /// iOS peut mettre une minute à remplacer un repos fini sur l'écran verrouillé :
+    /// les libellés du repos restent justes à 0:00.
     var actionTitle: String {
-        switch action {
-        case .startTimer: return "Lancer le chrono"
-        case .finishSet: return "Série terminée"
-        case .skipRest: return "Passer le repos"
-        case .addRest: return "+15 s"
-        case nil: return ""
+        switch kind {
+        case .intro: return "Commencer"
+        case .ready: return "Commencer la série \(set)"
+        case .work: return "Série terminée"
+        case .rest: return isNewExercise ? "Exercice suivant" : "Commencer la série \(set)"
+        case .done: return ""
         }
     }
 }

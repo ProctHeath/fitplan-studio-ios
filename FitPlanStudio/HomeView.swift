@@ -4,17 +4,15 @@ import SwiftUI
 struct HomeView: View {
     @Environment(DataStore.self) private var store
     @Binding var selection: AppTab
+    @Binding var path: [String]
     @State private var showSettings = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 16) {
                     TodayCard(selection: $selection)
-                    if let program = store.recommendedProgram {
-                        NavigationLink(value: program.id) { ProgramOfTheDay(program: program) }
-                            .buttonStyle(.plain)
-                    }
+                    TrainCard()
                     WeekCard(days: store.stats.week, summary: store.stats.weekSummary)
                     recentSessions
                 }
@@ -90,26 +88,55 @@ private struct TodayCard: View {
     }
 }
 
-private struct ProgramOfTheDay: View {
+/// Une séance se lance d'un seul geste : celle en cours d'abord, puis les séances perso et le programme conseillé.
+private struct TrainCard: View {
     @Environment(DataStore.self) private var store
-    let program: WorkoutProgram
+
+    private var programs: [WorkoutProgram] {
+        let active = store.workout.flatMap { store.program($0.programId) }
+        let custom = store.customPrograms.filter { !$0.exercises.isEmpty }.prefix(3)
+        let all = [active].compactMap { $0 } + custom + [store.recommendedProgram].compactMap { $0 }
+        var seen = Set<String>()
+        return all.filter { seen.insert($0.id).inserted }
+    }
 
     var body: some View {
-        Card(title: "Conseillé pour toi") {
-            HStack(spacing: 14) {
-                IconTile(symbol: program.style.symbol, color: program.style.color, size: 52)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(program.name).font(.title3.weight(.semibold))
-                    Text(program.facts(weight: store.weight)).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
-            }
-            if program.completedSets > 0 {
-                ProgressView(value: program.completionRate).tint(program.style.color)
+        let programs = programs
+        Card(title: "S'entraîner") {
+            ForEach(programs) { program in
+                row(program)
+                if program.id != programs.last?.id { Divider() }
             }
         }
-        .contentShape(.rect)
+    }
+
+    private func row(_ program: WorkoutProgram) -> some View {
+        let isActive = store.workout?.programId == program.id
+        return HStack(spacing: 14) {
+            NavigationLink(value: program.id) {
+                HStack(spacing: 14) {
+                    IconTile(symbol: program.style.symbol, color: program.style.color, size: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(program.name).font(.headline)
+                        Text(isActive ? "Séance en cours" : program.id == store.recommendedProgram?.id
+                             ? "Conseillé · \(Format.duration(program.plannedMinutes))" : program.facts(weight: store.weight))
+                            .font(.subheadline).foregroundStyle(isActive ? program.style.color : .secondary).lineLimit(1)
+                        if program.completedSets > 0 {
+                            ProgressView(value: program.completionRate).tint(program.style.color)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Button { Router.shared.play(program.id) } label: {
+                Image(systemName: "play.fill").font(.headline).foregroundStyle(.white)
+                    .frame(width: 46, height: 46).background(program.style.color, in: .circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isActive ? "Reprendre \(program.name)" : "Commencer \(program.name)")
+        }
     }
 }
 

@@ -14,7 +14,11 @@
 - `NutritionPlan` / `Energy` : formules. `FitnessStats` : statistiques. Aucune ne dépend de SwiftUI
 - `ProgramLibrary` : programmes intégrés, recommandation, suggestions. Leur contenu vient toujours du code ; seules les séries faites (`completedSets`) et les séances perso (`isCustom`, en nombre libre) sont sauvegardées
 - `ActiveWorkout` (dans `DataStore`) : séance en cours, sauvegardée et reprise pendant 4 h. Toute la logique série → repos → série suivante est dans `DataStore`, qui la décrit en `WorkoutState` (étape en cours et étape suivante)
-- `WorkoutState` est affiché tel quel par `WorkoutPanel`, l'écran verrouillé et la Dynamic Island. Leurs boutons passent tous par `DataStore.perform(_:)`
+- Déroulé : présentation de l'exercice (`intro`) → série → repos → `ready`. Seul le repos démarre seul : l'utilisateur lance chaque série
+- `WorkoutState` est affiché par `WorkoutPlayerView` (plein écran), `MiniPlayer`, l'écran verrouillé et la Dynamic Island. Leurs boutons passent tous par `DataStore.perform(_:)`
+- `Router` : onglet, navigation et ouverture du lecteur. Lancer une séance passe toujours par `Router.play`
+- `CountdownRing` : décompte animé par Core Animation. Ne pas le remplacer par `ProgressView(timerInterval:)`, qui avance par à-coups
+- Le repos garde une couleur différente de celle de la séance (`WorkoutStage.tint`)
 - `WorkoutAlerts` : notifications et activité en direct. L'app étant suspendue en arrière-plan, rien ne peut la réveiller à la fin d'un décompte : les notifications sont programmées d'avance et l'activité passe seule à l'étape suivante grâce à `staleDate`, qu'iOS applique avec jusqu'à une minute de retard
 - `FitPlanActivite` : cible d'extension. `WorkoutStage`, `ProgramStyle` et `WorkoutActivity` sont compilés dans les deux cibles ; `ACTIVITY_EXTENSION` est défini dans l'extension
 - `ProgramStyle` : icônes et couleurs des séances perso. Leurs noms sont enregistrés et communs avec Android : ne pas les renommer

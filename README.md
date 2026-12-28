@@ -39,7 +39,7 @@ Sans compte, sans pub, sans abonnement.
 | | |
 |---|---|
 | 🏋️ **Entraînement** | 5 programmes prêts à l'emploi et autant de séances perso que tu veux (Push, Pull, Jambes…), avec leur icône et leur couleur. L'app conseille le bon selon ton niveau, ton objectif et ton matériel. |
-| ⏱️ **Séance guidée** | Une ligne par série. Valider une série lance le repos tout seul, et le décompte reste juste même en arrière-plan. |
+| ⏱️ **Séance guidée** | Un écran par série, en plein écran : le nom de l'exercice, un « 3, 2, 1 », puis le repos qui se lance tout seul. La série suivante part quand tu veux. |
 | 🏝️ **Dynamic Island** | Le repos défile dans la Dynamic Island et sur l'écran verrouillé, avec des boutons pour valider une série sans rouvrir l'app. Une notification sonne à la fin. |
 | 🥗 **Nutrition** | Recherche par nom, marque ou code-barres dans [Open Food Facts](https://fr.openfoodfacts.org), et 78 aliments courants disponibles hors ligne. |
 | 📊 **Progrès** | Calories dépensées et mangées, durée, séries de jours, sur la semaine ou sur 30 jours. |

@@ -21,7 +21,11 @@ struct ActiveWorkout: Codable, Equatable {
     }
 
     enum Phase: Codable, Equatable {
+        /// Rien ne démarre seul : l'utilisateur lance chaque série.
         case ready
+        /// Série comptée en répétitions.
+        case lift
+        /// Série à tenir.
         case work(Countdown)
         case rest(Countdown)
     }
@@ -30,10 +34,12 @@ struct ActiveWorkout: Codable, Equatable {
     let startedAt: Date
     var exerciseId: String?
     var phase = Phase.ready
+    /// Fin du dernier repos, tant que la série suivante n'est pas lancée.
+    var restEndedAt: Date?
 
     var countdown: Countdown? {
         switch phase {
-        case .ready: return nil
+        case .ready, .lift: return nil
         case .work(let countdown), .rest(let countdown): return countdown
         }
     }

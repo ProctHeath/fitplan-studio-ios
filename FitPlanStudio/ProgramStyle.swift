@@ -109,3 +109,14 @@ extension ProgramStyle {
         tint = (try? c.decode(ProgramTint.self, forKey: .tint)) ?? .teal
     }
 }
+
+extension WorkoutStage {
+    func tint(_ style: ProgramStyle) -> Color {
+        switch kind {
+        // Le repos doit toujours se distinguer de l'effort.
+        case .rest: return style.tint == .orange ? .blue : .orange
+        case .done: return .green
+        case .intro, .ready, .work: return style.color
+        }
+    }
+}

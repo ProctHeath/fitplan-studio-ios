@@ -4,6 +4,8 @@ import SwiftUI
 struct FitPlanStudioApp: App {
     @State private var store = DataStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    /// Pas d'animation d'ouverture si une séance attend.
+    @State private var isLaunching = DataStore.shared.workout == nil
 
     init() { WorkoutAlerts.shared.activate() }
 
@@ -16,6 +18,7 @@ struct FitPlanStudioApp: App {
                     MainTabView()
                 }
             }
+            .overlay { if isLaunching { LaunchView { isLaunching = false } } }
             .environment(store)
             .preferredColorScheme(.dark)
             .task(id: store.workout?.countdown) { await waitForCountdown() }
