@@ -19,7 +19,7 @@ Il n'y a pas de solution équivalente avec Xcode sur Windows : il n'existe que s
 Dans l'app Terminal du Mac :
 
 ```bash
-git clone https://github.com/ProctHeath/fitplan-studio-ios.git
+git clone https://github.com/TechXCorp/fitplan-studio-ios.git
 cd fitplan-studio-ios
 open FitPlanStudio.xcodeproj
 ```

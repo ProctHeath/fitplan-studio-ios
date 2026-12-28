@@ -81,7 +81,7 @@ Dessinée en deux couches de verre avec Icon Composer : iOS choisit lui-même la
 **Il faut** un Mac avec Xcode 26 ou plus récent, et un simulateur ou un iPhone sous iOS 26 ou plus récent.
 
 ```bash
-git clone https://github.com/ProctHeath/fitplan-studio-ios.git
+git clone https://github.com/TechXCorp/fitplan-studio-ios.git
 cd fitplan-studio-ios
 open FitPlanStudio.xcodeproj
 ```
@@ -90,7 +90,7 @@ Choisis un simulateur, puis lance avec <kbd>⌘</kbd> <kbd>R</kbd>.
 
 ### 📲 Sur ton iPhone
 
-Pas besoin de l'App Store ni de compte payant : suis le **[tuto pas à pas](docs/INSTALLER-SUR-IPHONE.md)**, du mode développeur à la première ouverture. Les nouveautés de chaque version sont dans les [Releases](https://github.com/ProctHeath/fitplan-studio-ios/releases).
+Pas besoin de l'App Store ni de compte payant : suis le **[tuto pas à pas](docs/INSTALLER-SUR-IPHONE.md)**, du mode développeur à la première ouverture. Les nouveautés de chaque version sont dans les [Releases](https://github.com/TechXCorp/fitplan-studio-ios/releases).
 
 ## 🏗 Architecture
 
@@ -113,7 +113,7 @@ Les conventions du projet sont décrites dans [`AGENTS.md`](AGENTS.md).
 
 ## 🤖 Et sur Android ?
 
-La même app existe en Flutter, avec les mêmes calculs et les composants d'origine d'Android : [`fitplan-studio-android`](https://github.com/ProctHeath/fitplan-studio-android).
+La même app existe en Flutter, avec les mêmes calculs et les composants d'origine d'Android : [`fitplan-studio-android`](https://github.com/TechXCorp/fitplan-studio-android).
 
 ---
 
