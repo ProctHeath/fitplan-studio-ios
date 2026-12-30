@@ -115,7 +115,7 @@ Les conventions du projet sont décrites dans [`AGENTS.md`](AGENTS.md).
 
 ## 🤖 Et sur Android ?
 
-La même app existe en Flutter, avec les mêmes calculs et les composants d'origine d'Android : [`fitplan-studio-android`](https://github.com/TechXCorp/fitplan-studio-android).
+La même app existe en Flutter, sans l'analyse photo, avec les mêmes calculs et les composants d'origine d'Android : [`fitplan-studio-android`](https://github.com/TechXCorp/fitplan-studio-android).
 
 ---
 
