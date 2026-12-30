@@ -9,12 +9,16 @@
 /* Begin PBXBuildFile section */
 		19AB5C523E44E3135ED13A37 /* FitPlanActivite.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 918F0C89B4580969A4651F84 /* FitPlanActivite.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1A2C9D90A5AFCC23770A3557 /* ExerciseEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4EB5D22DB25CBCCD0CA66A /* ExerciseEditor.swift */; };
+		1CAACBC72DB0C81DAF4F12A5 /* PhotoFoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EA9AD5CCD7A5DEC65F40B2 /* PhotoFoods.swift */; };
 		2F3C92C12116362E791990C8 /* FinishWorkoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705569C1419396FA167AD868 /* FinishWorkoutView.swift */; };
+		3C59D1F1824EAF776E067B9B /* CiqualTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46143BECBA3682FCCAE19ABD /* CiqualTable.swift */; };
 		3D1F5DA49041BD3EEB928BA4 /* WorkoutAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCDE05A2E6894F04DD04F3A1 /* WorkoutAlerts.swift */; };
 		415F844A51BAAC4A7CD778A8 /* WorkoutSetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA72639CA1DEA28290E45F43 /* WorkoutSetsView.swift */; };
 		4BC26C3F1DC65BAFF4A4A2EA /* LaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4917FDE5B3B00EF10BE868 /* LaunchView.swift */; };
+		5974646B3B7E4F24792F3B40 /* PhotoMeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3294C3DBB7A43673A82B8876 /* PhotoMeal.swift */; };
 		5CFA8F071CF67F8D98E2A5AF /* ProgramStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69242F1781B343E70A08403D /* ProgramStyle.swift */; };
 		60BF77A7DEB649F97D30BF9D /* ProgramCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7FE6F78C8C7F6C1B24B480 /* ProgramCategory.swift */; };
+		6393B07A6553672DD608E766 /* SetAdjuster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D1C19C2DDF617A3CC4E5CF /* SetAdjuster.swift */; };
 		6600000100000001 /* FitPlanStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000001 /* FitPlanStudioApp.swift */; };
 		6600000100000002 /* Exercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000002 /* Exercise.swift */; };
 		6600000100000003 /* WorkoutProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6600000200000003 /* WorkoutProgram.swift */; };
@@ -47,8 +51,16 @@
 		766D5EE1128AAA886DAE8B57 /* WorkoutStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97265964B5B57318C637CDCB /* WorkoutStage.swift */; };
 		8D354B2ADE5104F0AE1485DC /* WorkoutStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97265964B5B57318C637CDCB /* WorkoutStage.swift */; };
 		92BE85FEDF52946558BB401E /* CountdownRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59686B3EC3DCF615636D3C9E /* CountdownRing.swift */; };
+		9412027D186914DD7F5D02E7 /* CiqualSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14D211C7B933AD23C7785C2 /* CiqualSearchView.swift */; };
 		97762296C3F74BD8F6DBD485 /* FitPlanActivite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A04E2026BBE64D42A5CAE7 /* FitPlanActivite.swift */; };
+		AEEBD717F041D12283465958 /* FoodRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F870CB8348499356E726F08 /* FoodRecognizer.swift */; };
+		B89BC446809593BB277124B7 /* ReorderExercisesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F00A5A46360B4E5DF6B195 /* ReorderExercisesView.swift */; };
+		B94BD081D3AE5F7E7445B6C2 /* CameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BB3935ED7E08D2B45895B7 /* CameraView.swift */; };
+		C1AE92425E829E68FD9C6CE8 /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB8B9861E127A6258AD97EE /* SessionDetailView.swift */; };
+		C6C8240803911BC1E74FEAB8 /* ciqual.json in Resources */ = {isa = PBXBuildFile; fileRef = 07E2D038E087FCCDDA176BF4 /* ciqual.json */; };
 		C8F1F29EFA27E911AEBA0E21 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */; };
+		D2558138DF8DBA5A285A978D /* SetLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B51A0A79A2CABAFF0E9FE12 /* SetLog.swift */; };
+		DF891DA91E0114370C45F139 /* PhotoMealView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5603416BE20D911469345F9 /* PhotoMealView.swift */; };
 		F9DA640E797BE69E8CB7790A /* ProgramEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B59EC37DCA1F6330DBA27D5E /* ProgramEditor.swift */; };
 		FC6D6293B40718CA39D899A7 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA800A01C37D92DE2193642 /* WorkoutActivity.swift */; };
 /* End PBXBuildFile section */
@@ -78,8 +90,15 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		05F00A5A46360B4E5DF6B195 /* ReorderExercisesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReorderExercisesView.swift; sourceTree = "<group>"; };
+		06BB3935ED7E08D2B45895B7 /* CameraView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
+		07E2D038E087FCCDDA176BF4 /* ciqual.json */ = {isa = PBXFileReference; includeInIndex = 1; path = ciqual.json; sourceTree = "<group>"; };
 		14A04E2026BBE64D42A5CAE7 /* FitPlanActivite.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FitPlanActivite.swift; sourceTree = "<group>"; };
+		25D1C19C2DDF617A3CC4E5CF /* SetAdjuster.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetAdjuster.swift; sourceTree = "<group>"; };
+		3294C3DBB7A43673A82B8876 /* PhotoMeal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoMeal.swift; sourceTree = "<group>"; };
+		3B51A0A79A2CABAFF0E9FE12 /* SetLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetLog.swift; sourceTree = "<group>"; };
 		3F9189AAF6D53CE6A82833BB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		46143BECBA3682FCCAE19ABD /* CiqualTable.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CiqualTable.swift; sourceTree = "<group>"; };
 		59686B3EC3DCF615636D3C9E /* CountdownRing.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CountdownRing.swift; sourceTree = "<group>"; };
 		6600000200000001 /* FitPlanStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitPlanStudioApp.swift; sourceTree = "<group>"; };
 		6600000200000002 /* Exercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exercise.swift; sourceTree = "<group>"; };
@@ -112,6 +131,7 @@
 		6600000400000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6600000400000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		69242F1781B343E70A08403D /* ProgramStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgramStyle.swift; sourceTree = "<group>"; };
+		6F870CB8348499356E726F08 /* FoodRecognizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FoodRecognizer.swift; sourceTree = "<group>"; };
 		705569C1419396FA167AD868 /* FinishWorkoutView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FinishWorkoutView.swift; sourceTree = "<group>"; };
 		918F0C89B4580969A4651F84 /* FitPlanActivite.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FitPlanActivite.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		97265964B5B57318C637CDCB /* WorkoutStage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutStage.swift; sourceTree = "<group>"; };
@@ -121,7 +141,11 @@
 		B59EC37DCA1F6330DBA27D5E /* ProgramEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgramEditor.swift; sourceTree = "<group>"; };
 		BCDE05A2E6894F04DD04F3A1 /* WorkoutAlerts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutAlerts.swift; sourceTree = "<group>"; };
 		BD4EB5D22DB25CBCCD0CA66A /* ExerciseEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExerciseEditor.swift; sourceTree = "<group>"; };
+		C7EA9AD5CCD7A5DEC65F40B2 /* PhotoFoods.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoFoods.swift; sourceTree = "<group>"; };
 		CD4917FDE5B3B00EF10BE868 /* LaunchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaunchView.swift; sourceTree = "<group>"; };
+		DDB8B9861E127A6258AD97EE /* SessionDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
+		F14D211C7B933AD23C7785C2 /* CiqualSearchView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CiqualSearchView.swift; sourceTree = "<group>"; };
+		F5603416BE20D911469345F9 /* PhotoMealView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoMealView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -187,6 +211,18 @@
 				705569C1419396FA167AD868 /* FinishWorkoutView.swift */,
 				BD4EB5D22DB25CBCCD0CA66A /* ExerciseEditor.swift */,
 				CD4917FDE5B3B00EF10BE868 /* LaunchView.swift */,
+				3B51A0A79A2CABAFF0E9FE12 /* SetLog.swift */,
+				25D1C19C2DDF617A3CC4E5CF /* SetAdjuster.swift */,
+				DDB8B9861E127A6258AD97EE /* SessionDetailView.swift */,
+				05F00A5A46360B4E5DF6B195 /* ReorderExercisesView.swift */,
+				46143BECBA3682FCCAE19ABD /* CiqualTable.swift */,
+				C7EA9AD5CCD7A5DEC65F40B2 /* PhotoFoods.swift */,
+				6F870CB8348499356E726F08 /* FoodRecognizer.swift */,
+				3294C3DBB7A43673A82B8876 /* PhotoMeal.swift */,
+				F14D211C7B933AD23C7785C2 /* CiqualSearchView.swift */,
+				06BB3935ED7E08D2B45895B7 /* CameraView.swift */,
+				F5603416BE20D911469345F9 /* PhotoMealView.swift */,
+				07E2D038E087FCCDDA176BF4 /* ciqual.json */,
 			);
 			path = FitPlanStudio;
 			sourceTree = "<group>";
@@ -291,6 +327,7 @@
 			files = (
 				6600000100000023 /* Assets.xcassets in Resources */,
 				6600000100000060 /* AppIcon.icon in Resources */,
+				C6C8240803911BC1E74FEAB8 /* ciqual.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -338,6 +375,17 @@
 				2F3C92C12116362E791990C8 /* FinishWorkoutView.swift in Sources */,
 				1A2C9D90A5AFCC23770A3557 /* ExerciseEditor.swift in Sources */,
 				4BC26C3F1DC65BAFF4A4A2EA /* LaunchView.swift in Sources */,
+				D2558138DF8DBA5A285A978D /* SetLog.swift in Sources */,
+				6393B07A6553672DD608E766 /* SetAdjuster.swift in Sources */,
+				C1AE92425E829E68FD9C6CE8 /* SessionDetailView.swift in Sources */,
+				B89BC446809593BB277124B7 /* ReorderExercisesView.swift in Sources */,
+				3C59D1F1824EAF776E067B9B /* CiqualTable.swift in Sources */,
+				1CAACBC72DB0C81DAF4F12A5 /* PhotoFoods.swift in Sources */,
+				AEEBD717F041D12283465958 /* FoodRecognizer.swift in Sources */,
+				5974646B3B7E4F24792F3B40 /* PhotoMeal.swift in Sources */,
+				9412027D186914DD7F5D02E7 /* CiqualSearchView.swift in Sources */,
+				B94BD081D3AE5F7E7445B6C2 /* CameraView.swift in Sources */,
+				DF891DA91E0114370C45F139 /* PhotoMealView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

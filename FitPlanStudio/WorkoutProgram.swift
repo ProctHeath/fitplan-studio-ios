@@ -37,7 +37,22 @@ struct WorkoutProgram: Identifiable, Codable, Equatable {
         return max(5, Int((Double(seconds) / 60).rounded()))
     }
 
-    func calories(weight: Double, minutes: Int) -> Int {
-        Int(Energy.burned(met: category.met, weight: weight, minutes: Double(minutes)).rounded())
+    /// Dépense d'une séance faite comme prévu.
+    func plannedCalories(weight: Double) -> Int {
+        Int(Energy.burned(met: category.met, weight: weight, minutes: Double(plannedMinutes)).rounded())
+    }
+
+    /// Travail fait par rapport au travail prévu : répétitions réelles et repos prévu.
+    var effortRate: Double {
+        let planned = exercises.reduce(0) { $0 + Double($1.sets) * $1.setSeconds($1.reps) }
+        let done = exercises.reduce(0) { total, exercise in
+            total + exercise.logs.reduce(0) { $0 + exercise.setSeconds($1.reps) }
+        }
+        return planned > 0 ? done / planned : 0
+    }
+
+    /// Dépense des séries faites. Traîner entre deux séries ne la change pas.
+    func burnedCalories(weight: Double) -> Int {
+        Int(Energy.burned(met: category.met, weight: weight, minutes: Double(plannedMinutes) * effortRate).rounded())
     }
 }

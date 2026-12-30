@@ -85,7 +85,9 @@ private struct SessionHistoryView: View {
 
     var body: some View {
         List {
-            ForEach(store.sessions) { SessionRow(session: $0) }
+            ForEach(store.sessions) { session in
+                NavigationLink { SessionDetailView(session: session) } label: { SessionRow(session: session) }
+            }
                 .onDelete { offsets in
                     offsets.map { store.sessions[$0].id }.forEach(store.deleteSession)
                 }

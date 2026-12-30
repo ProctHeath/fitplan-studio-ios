@@ -22,11 +22,11 @@ struct FinishWorkoutView: View {
                     LabeledContent("Séries faites", value: "\(program.completedSets) sur \(program.totalSets)")
                     Stepper("Durée : \(Format.duration(minutes))", value: $minutes, in: 5...240, step: 5)
                     LabeledContent("Dépense estimée") {
-                        Text("\(program.calories(weight: store.weight, minutes: minutes)) kcal")
+                        Text("\(program.burnedCalories(weight: store.weight)) kcal")
                             .fontWeight(.semibold).foregroundStyle(Color.burned).contentTransition(.numericText())
                     }
                 } footer: {
-                    Text("Calculé avec ton poids, la durée et l'intensité du programme.")
+                    Text("Calculée sur les séries faites et ton poids. Le temps passé entre les séries ne la change pas.")
                 }
                 Section {
                     Button("Abandonner sans enregistrer", role: .destructive) { confirmDiscard = true }

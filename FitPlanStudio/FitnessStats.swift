@@ -7,6 +7,17 @@ extension Calendar {
         calendar.firstWeekday = 2
         return calendar
     }
+
+    /// Du début du jour au début du suivant.
+    func day(of date: Date) -> Range<Date> {
+        guard let day = dateInterval(of: .day, for: date) else { return date..<date.addingTimeInterval(1) }
+        return day.start..<day.end
+    }
+
+    /// Dans quelques pays, l'heure change à minuit : ce jour-là commence à 1 h, et pas les voisins.
+    func startOfDay(_ offset: Int, daysFrom date: Date) -> Date {
+        self.date(byAdding: .day, value: offset, to: date).map(startOfDay(for:)) ?? date
+    }
 }
 
 struct DayTotal: Identifiable, Equatable {
@@ -40,8 +51,16 @@ struct FitnessStats: Equatable {
 
     init(sessions: [WorkoutSession], meals: [Meal], today: Date, calendar: Calendar = .fitness) {
         var days: [Date: DayTotal] = [:]
+        // Interroger le calendrier est lent, et les données se suivent : le même jour n'est cherché qu'une fois.
+        var current = today..<today
+        func dayStart(_ date: Date) -> Date {
+            if !current.contains(date) {
+                current = calendar.day(of: date)
+            }
+            return current.lowerBound
+        }
         for session in sessions {
-            let day = calendar.startOfDay(for: session.date)
+            let day = dayStart(session.date)
             var total = days[day] ?? DayTotal(date: day)
             total.burned += session.caloriesBurned
             total.minutes += session.durationMinutes
@@ -49,7 +68,7 @@ struct FitnessStats: Equatable {
             days[day] = total
         }
         for meal in meals {
-            let day = calendar.startOfDay(for: meal.date)
+            let day = dayStart(meal.date)
             var total = days[day] ?? DayTotal(date: day)
             total.consumed += meal.nutrients.calories
             days[day] = total
@@ -57,31 +76,31 @@ struct FitnessStats: Equatable {
 
         let start = calendar.startOfDay(for: today)
         func range(from first: Date, count: Int) -> [DayTotal] {
-            (0..<count).compactMap { offset in
-                calendar.date(byAdding: .day, value: offset, to: first).map { days[$0] ?? DayTotal(date: $0) }
+            (0..<count).map { offset in
+                let day = calendar.startOfDay(offset, daysFrom: first)
+                return days[day] ?? DayTotal(date: day)
             }
         }
         let monday = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? start
         week = range(from: monday, count: 7)
-        month = range(from: calendar.date(byAdding: .day, value: -29, to: start) ?? start, count: 30)
+        month = range(from: calendar.startOfDay(-29, daysFrom: start), count: 30)
 
-        weekSummary = Self.summary(of: week, calendar: calendar)
-        monthSummary = Self.summary(of: month, calendar: calendar)
-        allTime = Self.summary(of: days.values.sorted { $0.date < $1.date }, calendar: calendar)
+        weekSummary = Self.summary(of: week)
+        monthSummary = Self.summary(of: month)
+        allTime = Self.summary(of: days.values.sorted { $0.date < $1.date })
 
         // La série en cours tient encore si la séance du jour n'est pas faite.
         var day = start
         if (days[day]?.sessions ?? 0) == 0 {
-            day = calendar.date(byAdding: .day, value: -1, to: day) ?? day
+            day = calendar.startOfDay(-1, daysFrom: day)
         }
         while (days[day]?.sessions ?? 0) > 0 {
             currentStreak += 1
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
-            day = previous
+            day = calendar.startOfDay(-1, daysFrom: day)
         }
     }
 
-    private static func summary(of days: [DayTotal], calendar: Calendar) -> Summary {
+    private static func summary(of days: [DayTotal]) -> Summary {
         var result = Summary()
         var streak = 0
         var previous: Date?
@@ -90,7 +109,8 @@ struct FitnessStats: Equatable {
             result.minutes += day.minutes
             result.burned += day.burned
             result.activeDays += 1
-            if let previous, calendar.dateComponents([.day], from: previous, to: day.date).day == 1 {
+            // Un jour dure de 23 à 25 h : deux débuts de jour à moins de 36 h se suivent.
+            if let previous, day.date.timeIntervalSince(previous) < 36 * 3600 {
                 streak += 1
             } else {
                 streak = 1

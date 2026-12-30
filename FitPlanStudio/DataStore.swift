@@ -11,10 +11,11 @@ final class DataStore {
     private(set) var profile: UserProfile?
     /// Séance en cours, gardée sur le disque : iOS peut couper l'app pendant un repos.
     private(set) var workout: ActiveWorkout? {
-        didSet {
-            guard workout != oldValue else { return }
-            if let workout { storage.save(workout, Key.workout) } else { storage.delete(Key.workout) }
-        }
+        didSet { if workout != oldValue { saveWorkout() } }
+    }
+    /// Résultat réglé pour la série à faire. À part de `workout` : un appui sur + ne redessine que le réglage.
+    private(set) var draft: SetLog? {
+        didSet { if draft != oldValue { saveWorkout() } }
     }
 
     // Valeurs dérivées, recalculées seulement quand leurs données changent.
@@ -23,9 +24,12 @@ final class DataStore {
     private(set) var todayMeals: [MealType: Meal] = [:]
     private(set) var todayNutrients = Nutrients()
     private(set) var recentFoods: [Food] = []
+    /// Dernier résultat de chaque exercice, par `Exercise.key`.
+    private(set) var lastPerformances: [String: ExerciseLog] = [:]
 
     @ObservationIgnored private var meals: [Meal] = []
-    @ObservationIgnored private var today: Date
+    /// Du début du jour affiché au début du suivant.
+    @ObservationIgnored private var today: Range<Date>
     @ObservationIgnored private let storage: FileStorage
 
     private enum Key {
@@ -34,7 +38,7 @@ final class DataStore {
 
     init(storage: FileStorage = FileStorage(), now: Date = .now) {
         self.storage = storage
-        today = Calendar.fitness.startOfDay(for: now)
+        today = Calendar.fitness.day(of: now)
 
         let saved = storage.load([WorkoutProgram].self, Key.programs) ?? []
         programs = Self.merged(saved: saved)
@@ -50,10 +54,12 @@ final class DataStore {
         if let saved = storage.load(ActiveWorkout.self, Key.workout), program(saved.programId) != nil,
            (0..<4 * 3600).contains(now.timeIntervalSince(saved.startedAt)) {
             workout = saved
+            draft = saved.draft
         }
         plan = profile.map(NutritionPlan.init)
         refreshMeals()
         refreshStats()
+        refreshPerformances()
     }
 
     /// Le contenu des programmes intégrés vient toujours de l'app ;
@@ -64,8 +70,9 @@ final class DataStore {
             var result = program
             for i in result.exercises.indices {
                 let exercise = result.exercises[i]
-                let done = old.exercises.first { $0.id == exercise.id }?.completedSets ?? 0
-                result.exercises[i].completedSets = min(done, exercise.sets)
+                guard let done = old.exercises.first(where: { $0.id == exercise.id }) else { continue }
+                result.exercises[i].complete(done.completedSets, with: SetLog(reps: exercise.reps))
+                for (index, log) in done.logs.enumerated() { result.exercises[i].setLog(log, at: index) }
             }
             return result
         }
@@ -88,7 +95,7 @@ final class DataStore {
 
     /// À appeler au retour dans l'app : le jour a pu changer.
     func refreshDay(now: Date = .now) {
-        let day = Calendar.fitness.startOfDay(for: now)
+        let day = Calendar.fitness.day(of: now)
         guard day != today else { return }
         today = day
         refreshMeals()
@@ -96,6 +103,12 @@ final class DataStore {
     }
 
     // MARK: - Entraînement
+
+    private func saveWorkout() {
+        guard var saved = workout else { return storage.delete(Key.workout) }
+        saved.draft = draft
+        storage.save(saved, Key.workout)
+    }
 
     /// L'exercice à faire dans la séance en cours.
     var currentExercise: Exercise? {
@@ -115,22 +128,26 @@ final class DataStore {
     func selectExercise(_ id: String) {
         guard var workout, workout.exerciseId != id else { return }
         workout.exerciseId = id
+        draft = nil
         if case .rest = workout.phase {} else { workout.phase = .ready }
         self.workout = workout
     }
 
     /// Une série de plus lance le repos, sauf si c'était la dernière de la séance.
-    func setCompletedSets(_ count: Int, exercise id: String, in programId: String, at date: Date = .now) {
+    func setCompletedSets(_ count: Int, exercise id: String, in programId: String, log: SetLog? = nil, at date: Date = .now) {
         guard let exercise = program(programId)?.exercises.first(where: { $0.id == id }) else { return }
         startWorkout(programId, at: date)
+        let log = log ?? entry(for: exercise)
         updateProgram(programId) { program in
             guard let i = program.exercises.firstIndex(where: { $0.id == id }) else { return }
-            program.exercises[i].completedSets = min(max(count, 0), exercise.sets)
+            program.exercises[i].complete(count, with: log)
         }
         let next = program(programId)?.nextExercise(from: id)
         guard var workout else { return }
         workout.exerciseId = next?.id
         workout.restEndedAt = nil
+        draft = nil
+        workout.lastExerciseId = count > exercise.completedSets ? id : nil
         if count > exercise.completedSets, next != nil, exercise.restSeconds > 0 {
             workout.phase = .rest(.init(ends: date.addingTimeInterval(Double(exercise.restSeconds)), total: exercise.restSeconds))
         } else {
@@ -157,7 +174,43 @@ final class DataStore {
 
     func finishSet(at date: Date = .now) {
         guard let workout, let exercise = currentExercise else { return }
-        setCompletedSets(exercise.completedSets + 1, exercise: exercise.id, in: workout.programId, at: date)
+        var log = entry(for: exercise)
+        if case .work(let countdown) = workout.phase {
+            // Arrêter avant la fin compte le temps vraiment tenu.
+            let held = min(max(date.timeIntervalSince(countdown.starts), 0), Double(countdown.total))
+            log.reps = max(1, Int((held / Double(exercise.unit.seconds(1))).rounded()))
+        }
+        setCompletedSets(exercise.completedSets + 1, exercise: exercise.id, in: workout.programId, log: log, at: date)
+    }
+
+    /// Résultat proposé pour la prochaine série : réglage en cours, sinon série précédente, sinon dernière séance.
+    func entry(for exercise: Exercise) -> SetLog {
+        if let draft, workout?.exerciseId == exercise.id { return draft }
+        var entry = SetLog(reps: exercise.reps)
+        if let previous = exercise.logs.last {
+            entry = previous
+        } else if let last = lastPerformances[exercise.key], let set = last.sets.first {
+            entry = last.target == exercise.reps ? set : SetLog(reps: exercise.reps, weight: set.weight)
+        }
+        // Une durée se mesure : seul le poids se reprend.
+        if exercise.unit != .reps { entry.reps = exercise.reps }
+        return entry
+    }
+
+    func setEntry(_ log: SetLog) { if workout != nil { draft = log } }
+
+    /// La série que l'on vient de valider.
+    var lastSet: (exercise: Exercise, index: Int)? {
+        guard let workout, let program = program(workout.programId),
+              let exercise = program.exercises.first(where: { $0.id == workout.lastExerciseId }), exercise.completedSets > 0 else { return nil }
+        return (exercise, exercise.completedSets - 1)
+    }
+
+    func updateLog(_ log: SetLog, at index: Int, exercise id: String, in programId: String) {
+        updateProgram(programId) { program in
+            guard let i = program.exercises.firstIndex(where: { $0.id == id }) else { return }
+            program.exercises[i].setLog(log, at: index)
+        }
     }
 
     func extendRest(by seconds: Int = 15) {
@@ -203,11 +256,17 @@ final class DataStore {
         }
     }
 
+    /// L'étape à afficher dans l'app. Sans le poids, pour ne pas changer à chaque réglage.
+    var currentStage: WorkoutStage? { state(weight: nil)?.now }
+
     /// L'étape à afficher et celle qui suivra à la fin du décompte.
-    var workoutState: WorkoutState? {
+    var workoutState: WorkoutState? { state(weight: currentExercise.flatMap { entry(for: $0).weightLabel }) }
+
+    private func state(weight: String?) -> WorkoutState? {
         guard let workout, let program = program(workout.programId) else { return nil }
         guard let exercise = currentExercise else { return WorkoutState(now: Self.doneStage) }
         var stage = Self.stage(for: exercise)
+        if let weight { stage.detail += " · \(weight)" }
         switch workout.phase {
         case .ready:
             stage.start = workout.restEndedAt
@@ -265,7 +324,7 @@ final class DataStore {
     private static func exercise(after exercise: Exercise, in program: WorkoutProgram) -> Exercise? {
         var program = program
         guard let i = program.exercises.firstIndex(where: { $0.id == exercise.id }) else { return nil }
-        program.exercises[i].completedSets += 1
+        program.exercises[i].complete(exercise.completedSets + 1, with: SetLog(reps: exercise.reps))
         return program.nextExercise(from: exercise.id)
     }
 
@@ -282,17 +341,23 @@ final class DataStore {
         sessions.insert(WorkoutSession(
             id: UUID().uuidString, date: date, programId: program.id, programName: program.name,
             completedExercises: program.completedCount, totalExercises: program.exercises.count,
-            caloriesBurned: program.calories(weight: weight, minutes: minutes), durationMinutes: minutes
+            caloriesBurned: program.burnedCalories(weight: weight), durationMinutes: minutes,
+            exercises: program.exercises.map(\.log)
         ), at: 0)
         discardWorkout(programId)
         sessionsChanged()
     }
 
+    private func endWorkout() {
+        workout = nil
+        draft = nil
+    }
+
     /// Remet les séries à zéro sans rien enregistrer.
     func discardWorkout(_ programId: String) {
-        if workout?.programId == programId { workout = nil }
+        if workout?.programId == programId { endWorkout() }
         updateProgram(programId) { program in
-            for i in program.exercises.indices { program.exercises[i].completedSets = 0 }
+            for i in program.exercises.indices { program.exercises[i].complete(0, with: SetLog(reps: 0)) }
         }
     }
 
@@ -321,7 +386,7 @@ final class DataStore {
 
     func deleteProgram(_ id: String) {
         guard program(id)?.isCustom == true else { return }
-        if workout?.programId == id { workout = nil }
+        if workout?.programId == id { endWorkout() }
         programs.removeAll { $0.id == id }
         storage.save(programs, Key.programs)
     }
@@ -336,12 +401,27 @@ final class DataStore {
         if workout?.programId == programId, workout?.exerciseId == id {
             workout?.exerciseId = program(programId)?.nextExercise(from: nil)?.id
             workout?.phase = .ready
+            draft = nil
+        }
+    }
+
+    /// Valeurs proposées pour un nouvel exercice : celles du dernier ajouté.
+    func exerciseTemplate(for programId: String) -> Exercise? {
+        program(programId)?.exercises.last ?? customPrograms.last { !$0.exercises.isEmpty }?.exercises.last
+    }
+
+    /// L'ordre ne se change que dans une séance personnelle, même en cours.
+    func moveExercises(from source: IndexSet, to destination: Int, in programId: String) {
+        guard program(programId)?.isCustom == true else { return }
+        updateProgram(programId) { program in
+            let moved = source.map { program.exercises[$0] }
+            let offset = destination - source.count { $0 < destination }
+            for index in source.reversed() { program.exercises.remove(at: index) }
+            program.exercises.insert(contentsOf: moved, at: offset)
         }
     }
 
     func updateExercise(_ exercise: Exercise, in programId: String) {
-        var exercise = exercise
-        exercise.completedSets = min(exercise.completedSets, exercise.sets)
         updateProgram(programId) { program in
             guard let i = program.exercises.firstIndex(where: { $0.id == exercise.id }) else { return }
             program.exercises[i] = exercise
@@ -349,6 +429,7 @@ final class DataStore {
         if workout?.programId == programId, workout?.exerciseId == exercise.id {
             workout?.exerciseId = program(programId)?.nextExercise(from: exercise.id)?.id
             workout?.phase = .ready
+            draft = nil
         }
     }
 
@@ -360,11 +441,14 @@ final class DataStore {
 
     // MARK: - Alimentation
 
-    func addFood(_ item: FoodItem, to type: MealType) {
+    func addFood(_ item: FoodItem, to type: MealType) { addFoods([item], to: type) }
+
+    func addFoods(_ items: [FoodItem], to type: MealType) {
+        guard !items.isEmpty else { return }
         if let i = todayIndex(of: type) {
-            meals[i].items.append(item)
+            meals[i].items += items
         } else {
-            meals.append(Meal(id: UUID().uuidString, type: type, date: today, items: [item]))
+            meals.append(Meal(id: UUID().uuidString, type: type, date: today.lowerBound, items: items))
         }
         mealsChanged()
     }
@@ -383,7 +467,7 @@ final class DataStore {
     }
 
     private func todayIndex(of type: MealType) -> Int? {
-        meals.lastIndex { $0.type == type && Calendar.fitness.isDate($0.date, inSameDayAs: today) }
+        meals.lastIndex { $0.type == type && today.contains($0.date) }
     }
 
     // MARK: - Profil et données
@@ -405,7 +489,7 @@ final class DataStore {
         clearHistory()
         [Key.programs, Key.sessions, Key.meals, Key.profile, "weeklyGoal", "isOnboarded", "stats"].forEach(storage.delete)
         programs = ProgramLibrary.all
-        workout = nil
+        endWorkout()
         plan = nil
         profile = nil
     }
@@ -415,6 +499,16 @@ final class DataStore {
     private func sessionsChanged() {
         storage.save(sessions, Key.sessions)
         refreshStats()
+        refreshPerformances()
+    }
+
+    private func refreshPerformances() {
+        var last: [String: ExerciseLog] = [:]
+        // De la plus récente à la plus ancienne : la première trouvée est la bonne.
+        for exercise in sessions.lazy.compactMap(\.exercises).joined() where !exercise.sets.isEmpty && last[exercise.key] == nil {
+            last[exercise.key] = exercise
+        }
+        lastPerformances = last
     }
 
     private func mealsChanged() {
@@ -424,11 +518,11 @@ final class DataStore {
     }
 
     private func refreshStats() {
-        stats = FitnessStats(sessions: sessions, meals: meals, today: today)
+        stats = FitnessStats(sessions: sessions, meals: meals, today: today.lowerBound)
     }
 
     private func refreshMeals() {
-        let current = meals.filter { Calendar.fitness.isDate($0.date, inSameDayAs: today) }
+        let current = meals.filter { today.contains($0.date) }
         todayMeals = Dictionary(current.map { ($0.type, $0) }, uniquingKeysWith: { _, last in last })
         todayNutrients = todayMeals.values.reduce(Nutrients()) { $0 + $1.nutrients }
 

@@ -10,6 +10,7 @@ struct WorkoutDetailView: View {
     @State private var showFinish = false
     @State private var editedExercise: Exercise?
     @State private var showEdit = false
+    @State private var isReordering = false
     @State private var toDelete: WorkoutProgram?
 
     var body: some View {
@@ -35,6 +36,9 @@ struct WorkoutDetailView: View {
             if program.isCustom {
                 Section {
                     Button("Créer un exercice", systemImage: "plus.circle.fill") { showAddExercise = true }
+                    if program.exercises.count > 1 {
+                        Button("Changer l'ordre", systemImage: "arrow.up.arrow.down.circle.fill") { isReordering = true }
+                    }
                 } footer: {
                     if !program.exercises.isEmpty {
                         Text("Touche un exercice pour le modifier, balaye-le vers la gauche pour le retirer.")
@@ -61,7 +65,8 @@ struct WorkoutDetailView: View {
             }
         }
         .animation(.smooth, value: expandedId)
-        .sheet(isPresented: $showAddExercise) { ExerciseEditor(programId: programId) }
+        .sheet(isPresented: $showAddExercise) { ExerciseEditor(programId: programId, template: store.exerciseTemplate(for: programId)) }
+        .sheet(isPresented: $isReordering) { ReorderExercisesView(programId: programId) }
         .sheet(item: $editedExercise) { ExerciseEditor(programId: programId, exercise: $0) }
         .sheet(isPresented: $showFinish) {
             FinishWorkoutView(program: program, minutes: store.suggestedMinutes(for: program)) { Router.shared.showSummary() }
@@ -128,7 +133,7 @@ struct WorkoutDetailView: View {
             if !program.exercises.isEmpty {
                 HStack(alignment: .top) {
                     fact("Durée", Format.duration(program.plannedMinutes))
-                    fact("Dépense", "\(program.calories(weight: store.weight, minutes: program.plannedMinutes)) kcal")
+                    fact("Dépense", "\(program.plannedCalories(weight: store.weight)) kcal")
                     fact("Séries", program.completedSets > 0 ? "\(program.completedSets) / \(program.totalSets)" : "\(program.totalSets)")
                 }
             }

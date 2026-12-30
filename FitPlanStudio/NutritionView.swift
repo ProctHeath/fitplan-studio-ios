@@ -4,6 +4,7 @@ struct NutritionView: View {
     @Environment(DataStore.self) private var store
     @State private var addingTo: MealType?
     @State private var editing: EditedFood?
+    @State private var photographing: MealType?
 
     private struct EditedFood: Identifiable {
         let item: FoodItem
@@ -18,6 +19,9 @@ struct NutritionView: View {
                 if let target = store.plan?.target {
                     Section { DaySummary(eaten: store.todayNutrients, target: target) }
                 }
+                Section {
+                    Button("Analyser une photo", systemImage: "camera") { photographing = .suggested() }
+                }
                 ForEach(MealType.allCases) { meal in
                     section(for: meal)
                 }
@@ -29,6 +33,7 @@ struct NutritionView: View {
                 }
             }
             .sheet(item: $addingTo) { AddFoodView(meal: $0) }
+            .sheet(item: $photographing) { PhotoMealView(type: $0) }
             .sheet(item: $editing) { edited in
                 NavigationStack {
                     FoodQuantityView(food: edited.food, grams: edited.item.grams, confirmTitle: "Enregistrer") { item in

@@ -5,6 +5,14 @@ struct WorkoutSetsView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let program: WorkoutProgram
+    @State private var edited: EditedSet?
+    @State private var isReordering = false
+
+    private struct EditedSet: Identifiable {
+        let exerciseId: String
+        let index: Int
+        var id: String { "\(exerciseId)-\(index)" }
+    }
 
     var body: some View {
         let color = program.style.color
@@ -16,12 +24,25 @@ struct WorkoutSetsView: View {
                         Section {
                             ForEach(0..<exercise.sets, id: \.self) { index in
                                 let isDone = index < exercise.completedSets
-                                Button {
-                                    store.setCompletedSets(isDone ? index : index + 1, exercise: exercise.id, in: program.id)
-                                } label: {
-                                    SetRow(exercise: exercise, index: index, color: color,
-                                           isNext: isCurrent && index == exercise.completedSets)
+                                HStack {
+                                    Button {
+                                        store.setCompletedSets(isDone ? index : index + 1, exercise: exercise.id, in: program.id)
+                                    } label: {
+                                        SetRow(exercise: exercise, index: index, color: color,
+                                               isNext: isCurrent && index == exercise.completedSets, showsAmount: !isDone)
+                                    }
+                                    if isDone {
+                                        Button { edited = EditedSet(exerciseId: exercise.id, index: index) } label: {
+                                            HStack(spacing: 8) {
+                                                Text(exercise.logs[index].label(exercise.unit)).monospacedDigit()
+                                                Image(systemName: "pencil").foregroundStyle(color)
+                                            }
+                                            .contentShape(.rect)
+                                        }
+                                        .accessibilityHint("Modifie le résultat de la série")
+                                    }
                                 }
+                                .buttonStyle(.borderless)
                             }
                             if !isCurrent, !exercise.isCompleted {
                                 Button("Passer à cet exercice", systemImage: "arrow.right.circle.fill") {
@@ -47,7 +68,26 @@ struct WorkoutSetsView: View {
             .sensoryFeedback(.selection, trigger: program.completedSets)
             .navigationTitle("Toutes les séries")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(item: $edited) { set in
+                if let exercise = program.exercises.first(where: { $0.id == set.exerciseId }), exercise.logs.indices.contains(set.index) {
+                    VStack(spacing: 18) {
+                        Text("\(exercise.name) · série \(set.index + 1)").font(.headline).multilineTextAlignment(.center)
+                        SetAdjuster(unit: exercise.unit, tint: color, log: exercise.logs[set.index]) {
+                            store.updateLog($0, at: set.index, exercise: exercise.id, in: program.id)
+                        }
+                        Text("Prévu : \(exercise.amountLabel)").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .padding(20)
+                    .presentationDetents([.height(230)]).presentationDragIndicator(.visible)
+                }
+            }
+            .sheet(isPresented: $isReordering) { ReorderExercisesView(programId: program.id) }
             .toolbar {
+                if program.isCustom, program.exercises.count > 1 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Changer l'ordre", systemImage: "arrow.up.arrow.down") { isReordering = true }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("OK", systemImage: "checkmark") { dismiss() }
                 }
@@ -94,6 +134,7 @@ struct SetRow: View {
     let index: Int
     let color: Color
     let isNext: Bool
+    var showsAmount = true
 
     var body: some View {
         let isDone = index < exercise.completedSets
@@ -105,7 +146,7 @@ struct SetRow: View {
             Text(exercise.sets > 1 ? "Série \(index + 1)" : "Série unique")
                 .fontWeight(isNext ? .semibold : .regular)
             Spacer(minLength: 0)
-            Text(exercise.amountLabel).monospacedDigit().foregroundStyle(.secondary)
+            if showsAmount { Text(exercise.amountLabel).monospacedDigit().foregroundStyle(.secondary) }
         }
         .foregroundStyle(isDone ? .secondary : .primary)
         .contentShape(.rect)

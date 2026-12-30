@@ -11,28 +11,39 @@ final class WorkoutAlerts: NSObject, UNUserNotificationCenterDelegate {
     var isWorkoutOnScreen = false
 
     private let center = UNUserNotificationCenter.current()
-    private var pending: Task<Void, Never>?
+    private var running: Task<Void, Never>?
+    /// Mise à jour qui n'a pas encore lu l'état : elle vaut pour toutes les demandes suivantes.
+    private var queued: Task<Void, Never>?
+    /// Notifications déjà programmées.
+    private var scheduledIds: Set<String>?
     /// Séance déjà affichée : si l'utilisateur retire l'activité, on ne la remet pas.
     private var shownWorkout: Date?
 
     func activate() { center.delegate = self }
 
     /// Les mises à jour se suivent dans l'ordre, chacune avec l'état le plus récent.
+    /// Une rafale d'appuis sur + n'en demande qu'une ou deux.
     func sync() async {
-        let previous = pending
+        if let queued { return await queued.value }
+        let previous = running
         let task = Task {
             await previous?.value
+            queued = nil
             await syncNotifications()
             await syncActivity()
         }
-        pending = task
+        queued = task
+        running = task
         await task.value
     }
 
     /// La question n'est posée qu'au début d'une première séance.
     func requestPermission() async {
         guard await center.notificationSettings().authorizationStatus == .notDetermined else { return }
-        if (try? await center.requestAuthorization(options: [.alert, .sound])) == true { await sync() }
+        if (try? await center.requestAuthorization(options: [.alert, .sound])) == true {
+            scheduledIds = nil
+            await sync()
+        }
     }
 
     // MARK: - Notifications
@@ -47,6 +58,8 @@ final class WorkoutAlerts: NSObject, UNUserNotificationCenterDelegate {
         for alert in DataStore.shared.workoutAlerts where alert.date > now {
             wanted[Self.prefix + String(Int(alert.date.timeIntervalSince1970 * 1000))] = alert
         }
+        guard Set(wanted.keys) != scheduledIds else { return }
+        scheduledIds = Set(wanted.keys)
         let scheduled = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
         center.removePendingNotificationRequests(withIdentifiers: scheduled.filter {
             wanted[$0] == nil && Self.date(of: $0) > now + 1

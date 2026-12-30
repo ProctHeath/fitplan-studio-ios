@@ -40,11 +40,13 @@ Sans compte, sans pub, sans abonnement.
 |---|---|
 | 🏋️ **Entraînement** | 5 programmes prêts à l'emploi et autant de séances perso que tu veux (Push, Pull, Jambes…), avec leur icône et leur couleur. L'app conseille le bon selon ton niveau, ton objectif et ton matériel. |
 | ⏱️ **Séance guidée** | Un écran par série, en plein écran : le nom de l'exercice, un « 3, 2, 1 », puis le repos qui se lance tout seul. La série suivante part quand tu veux. |
+| 💪 **Performances** | Répétitions et poids se règlent pendant la série. Chaque série est gardée et comparée à ce qui était prévu, et l'app te rappelle ta dernière fois. |
 | 🏝️ **Dynamic Island** | Le repos défile dans la Dynamic Island et sur l'écran verrouillé, avec des boutons pour valider une série sans rouvrir l'app. Une notification sonne à la fin. |
 | 🥗 **Nutrition** | Recherche par nom, marque ou code-barres dans [Open Food Facts](https://fr.openfoodfacts.org), et 78 aliments courants disponibles hors ligne. |
+| 📷 **Photo du repas** | L'iPhone reconnaît les aliments courants, tu coches les bons et tu règles les poids. Gratuit, sans internet, avec les 3 277 aliments de la table [Ciqual](https://ciqual.anses.fr) de l'Anses. |
 | 📊 **Progrès** | Calories dépensées et mangées, durée, séries de jours, sur la semaine ou sur 30 jours. |
 | 🎯 **Objectifs personnels** | Calories, protéines, glucides et lipides calculés à partir de ton profil. |
-| 🔒 **Vie privée** | Tout reste sur l'iPhone. Seul le texte d'une recherche d'aliment est envoyé à Open Food Facts. |
+| 🔒 **Vie privée** | Tout reste sur l'iPhone. Tes photos de repas sont analysées sur place et ne sont pas gardées. Seul le texte d'une recherche d'aliment est envoyé à Open Food Facts. |
 
 ## 🎨 Une icône, quatre visages
 
@@ -70,7 +72,7 @@ Dessinée en deux couches de verre avec Icon Composer : iOS choisit lui-même la
 | **Perte de poids** | −20 %, 500 kcal au plus, avec un plancher de 1 500 kcal (homme) ou 1 200 kcal (femme) |
 | **Prise de masse** | +10 %, 300 kcal au plus |
 | **Protéines** | 1,8 g/kg en perte de poids ou prise de masse, sinon 1,4 g/kg |
-| **Dépense d'une séance** | MET × 3,5 × poids ÷ 200 × minutes |
+| **Dépense d'une séance** | MET × 3,5 × poids ÷ 200 × minutes prévues × part des séries faites. Le temps passé entre les séries ne compte pas |
 
 > [!IMPORTANT]
 > L'app ne propose jamais de manger moins que ses besoins à une personne mineure ou déjà mince (IMC sous 18,5).
@@ -120,5 +122,5 @@ La même app existe en Flutter, avec les mêmes calculs et les composants d'orig
 <div align="center">
 <b>© 2026 TECHXCORP Dev Ind. All rights reserved.</b><br>
 <sub>Installation autorisée pour un usage personnel uniquement, voir la <a href="LICENSE">licence</a>. Contact : <a href="mailto:contact@techxcorp.dev">contact@techxcorp.dev</a></sub><br>
-<sub>Données alimentaires : <a href="https://fr.openfoodfacts.org">Open Food Facts</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>.</sub>
+<sub>Données alimentaires : <a href="https://fr.openfoodfacts.org">Open Food Facts</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, et Anses. 2025. Table de composition nutritionnelle des aliments <a href="https://ciqual.anses.fr">Ciqual</a>.</sub>
 </div>

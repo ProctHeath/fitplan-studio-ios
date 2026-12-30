@@ -11,15 +11,19 @@ struct ExerciseEditor: View {
     @State private var amount: Int
     @State private var unit: Exercise.Unit
     @State private var rest: Int
+    @State private var added: [String] = []
+    @FocusState private var isNaming: Bool
 
-    init(programId: String, exercise: Exercise? = nil) {
+    /// `template` : valeurs reprises pour un nouvel exercice.
+    init(programId: String, exercise: Exercise? = nil, template: Exercise? = nil) {
         self.programId = programId
         self.exercise = exercise
+        let values = exercise ?? template
         _name = State(initialValue: exercise?.name ?? "")
-        _sets = State(initialValue: exercise?.sets ?? 3)
-        _amount = State(initialValue: exercise?.reps ?? 12)
-        _unit = State(initialValue: exercise?.unit ?? .reps)
-        _rest = State(initialValue: exercise?.restSeconds ?? 60)
+        _sets = State(initialValue: values?.sets ?? 3)
+        _amount = State(initialValue: values?.reps ?? 12)
+        _unit = State(initialValue: values?.unit ?? .reps)
+        _rest = State(initialValue: values?.restSeconds ?? 60)
     }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -27,7 +31,21 @@ struct ExerciseEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Nom de l'exercice", text: $name)
+                Section {
+                    TextField("Nom de l'exercice", text: $name).focused($isNaming)
+                    // Sous le nom, pour rester visible au-dessus du clavier.
+                    if exercise == nil {
+                        Button("Ajouter et en créer un autre", systemImage: "plus.circle.fill") {
+                            save()
+                            added.append(trimmedName)
+                            name = ""
+                            isNaming = true
+                        }
+                        .disabled(trimmedName.isEmpty)
+                    }
+                } footer: {
+                    if !added.isEmpty { Text("Ajouté : \(added.joined(separator: ", "))") }
+                }
                 Section {
                     Stepper("Séries : \(sets)", value: $sets, in: 1...20)
                     Picker("Compter en", selection: $unit) {
@@ -35,8 +53,11 @@ struct ExerciseEditor: View {
                     }
                     Stepper("\(unit.label) : \(amount)", value: $amount, in: 1...300, step: unit == .seconds ? 5 : 1)
                     Stepper("Repos : \(rest) s", value: $rest, in: 0...300, step: 15)
+                } footer: {
+                    if exercise == nil { Text("Ces valeurs seront reprises pour l'exercice suivant.") }
                 }
             }
+            .onAppear { isNaming = exercise == nil }
             .onChange(of: unit) { _, unit in
                 switch unit {
                 case .reps: amount = 12
@@ -65,7 +86,7 @@ struct ExerciseEditor: View {
     private func save() {
         let edited = Exercise(
             id: exercise?.id ?? UUID().uuidString, name: trimmedName, sets: sets, reps: amount, unit: unit,
-            restSeconds: rest, completedSets: exercise?.completedSets ?? 0, notes: exercise?.notes)
+            restSeconds: rest, completedSets: exercise?.completedSets ?? 0, logs: exercise?.logs ?? [], notes: exercise?.notes)
         if exercise == nil { store.addExercise(edited, to: programId) } else { store.updateExercise(edited, in: programId) }
     }
 }

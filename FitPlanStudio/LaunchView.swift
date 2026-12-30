@@ -29,11 +29,11 @@ struct LaunchView: View {
                 drawn = 1
                 try? await Task.sleep(for: .seconds(0.4))
             } else {
-                withAnimation(.bouncy(duration: 0.45)) { isShown = true }
-                withAnimation(.easeInOut(duration: 0.65).delay(0.15)) { drawn = 1 }
-                try? await Task.sleep(for: .seconds(0.95))
+                withAnimation(.bouncy(duration: 0.35)) { isShown = true }
+                withAnimation(.easeInOut(duration: 0.45).delay(0.1)) { drawn = 1 }
+                try? await Task.sleep(for: .seconds(0.6))
             }
-            withAnimation(.easeIn(duration: 0.35)) { isLeaving = true } completion: { onEnd() }
+            withAnimation(.easeIn(duration: 0.25)) { isLeaving = true } completion: { onEnd() }
         }
     }
 

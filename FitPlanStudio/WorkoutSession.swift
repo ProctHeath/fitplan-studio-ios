@@ -1,6 +1,6 @@
 import Foundation
 
-struct WorkoutSession: Identifiable, Codable, Equatable {
+struct WorkoutSession: Identifiable, Codable, Hashable {
     let id: String
     var date: Date
     var programId: String
@@ -9,6 +9,8 @@ struct WorkoutSession: Identifiable, Codable, Equatable {
     var totalExercises: Int
     var caloriesBurned: Int
     var durationMinutes: Int
+    /// Détail des séries, absent des séances enregistrées avant la version 2.3.
+    var exercises: [ExerciseLog]?
 }
 
 /// Séance en cours : l'exercice à faire et le décompte éventuel.
@@ -36,6 +38,10 @@ struct ActiveWorkout: Codable, Equatable {
     var phase = Phase.ready
     /// Fin du dernier repos, tant que la série suivante n'est pas lancée.
     var restEndedAt: Date?
+    /// Résultat réglé pour la série à faire.
+    var draft: SetLog?
+    /// Exercice de la dernière série validée, pour la corriger pendant le repos.
+    var lastExerciseId: String?
 
     var countdown: Countdown? {
         switch phase {

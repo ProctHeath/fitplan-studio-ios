@@ -6,6 +6,7 @@ struct HomeView: View {
     @Binding var selection: AppTab
     @Binding var path: [String]
     @State private var showSettings = false
+    @State private var openedSession: WorkoutSession?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -23,6 +24,7 @@ struct HomeView: View {
             .navigationTitle("Bonjour \(store.profile?.firstName ?? "")")
             .navigationSubtitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             .navigationDestination(for: String.self) { WorkoutDetailView(programId: $0) }
+            .navigationDestination(item: $openedSession) { SessionDetailView(session: $0) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Réglages", systemImage: "person.crop.circle") { showSettings = true }
@@ -39,7 +41,8 @@ struct HomeView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 ForEach(store.sessions.prefix(3)) { session in
-                    SessionRow(session: session)
+                    Button { openedSession = session } label: { SessionRow(session: session).contentShape(.rect) }
+                        .buttonStyle(.plain)
                     if session.id != store.sessions.prefix(3).last?.id { Divider() }
                 }
             }
@@ -206,6 +209,6 @@ struct DayChart: View {
 extension WorkoutProgram {
     func facts(weight: Double) -> String {
         guard !exercises.isEmpty else { return "Aucun exercice pour l'instant" }
-        return "\(Format.duration(plannedMinutes)) · \(calories(weight: weight, minutes: plannedMinutes)) kcal · \(difficulty)"
+        return "\(Format.duration(plannedMinutes)) · \(plannedCalories(weight: weight)) kcal · \(difficulty)"
     }
 }
